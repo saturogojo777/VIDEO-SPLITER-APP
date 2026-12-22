@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Local design preview for the offline Video Splitter Android app.">
+  <title>Video Splitter · flow preview</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <main class="page-shell">
+    <header class="hero">
+      <div>
+        <p class="eyebrow">M0.5 · local design checkpoint</p>
+        <h1>Video Splitter</h1>
+        <p class="hero-copy">A calm, offline-first flow for splitting one video into safe, numbered MP4 parts.</p>
+      </div>
+      <span class="status-pill">No video processing</span>
+    </header>
+
+    <section class="notice" aria-label="Preview notice">
+      <strong>Design preview only.</strong>
+      This page never uploads, encodes, or saves a selected video. It uses a placeholder duration so the Fast/Exact explanation and hard maximum rule can be reviewed before the Android UI is built.
+    </section>
+
+    <section class="stepper" aria-label="Flow steps">
+      <button class="step active" data-step="1">1 <span>Choose</span></button>
+      <span aria-hidden="true">→</span>
+      <button class="step" data-step="2">2 <span>Plan</span></button>
+      <span aria-hidden="true">→</span>
+      <button class="step" data-step="3">3 <span>Export</span></button>
+      <span aria-hidden="true">→</span>
+      <button class="step" data-step="4">4 <span>Results</span></button>
+    </section>
+
+    <section class="layout">
+      <div class="main-column">
+        <article class="card panel" id="choose-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Step 1</p>
+              <h2>Choose one video</h2>
+            </div>
+            <span class="counter">1 video in</span>
+          </div>
+          <label class="drop-zone" for="video-file">
+            <span class="drop-icon" aria-hidden="true">＋</span>
+            <span><strong>Pick a local placeholder</strong><small>Nothing leaves this browser preview</small></span>
+            <input id="video-file" type="file" accept="video/*">
+          </label>
+          <div class="file-summary" id="file-summary">
+            <div class="file-icon">MP4</div>
+            <div><strong id="file-name">sample-camera.mp4</strong><span id="file-meta">03:23 · 1080p · H.264/AAC · demo metadata</span></div>
+            <span class="tag">Read-only</span>
+          </div>
+          <div class="field-grid">
+            <label>Demo duration
+              <input id="duration" type="number" min="2" max="3600" value="203" inputmode="numeric">
+              <small>seconds, used only to draw the plan</small>
+            </label>
+            <label>Demo keyframe spacing
+              <input id="keyframe-spacing" type="number" min="0.5" max="30" step="0.5" value="2" inputmode="decimal">
+              <small>Fast uses a safe earlier boundary</small>
+            </label>
+          </div>
+          <button class="primary next-button" data-next="2">Continue to plan <span>→</span></button>
+        </article>
+
+        <article class="card panel hidden" id="plan-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Step 2</p>
+              <h2>Choose an honest cut mode</h2>
+            </div>
+            <span class="counter" id="part-count">— parts</span>
+          </div>
+          <div class="mode-grid" role="group" aria-label="Cut mode">
+            <button class="mode-card selected" data-mode="fast">
+              <span class="mode-title"><span class="radio"></span>Fast</span>
+              <strong>Original quality</strong>
+              <span>Copies compatible tracks. Boundaries move back to safe keyframes.</span>
+            </button>
+            <button class="mode-card" data-mode="exact">
+              <span class="mode-title"><span class="radio"></span>Exact</span>
+              <strong>Requested timing</strong>
+              <span>Re-encodes when needed. Slower, lossy, and device-dependent.</span>
+            </button>
+          </div>
+          <div class="control-row">
+            <label>Maximum part duration
+              <div class="input-with-unit"><input id="maximum" type="number" min="1" max="3600" value="90" inputmode="numeric"><span>seconds</span></div>
+              <small>Hard maximum for video and audio — never silently exceeded</small>
+            </label>
+            <label>Plan type
+              <select id="plan-type">
+                <option value="duration">Split by maximum duration</option>
+                <option value="equal">Equal parts (demo uses 3)</option>
+                <option value="trim">Trim (demo uses 00:12–01:42)</option>
+              </select>
+              <small>More controls arrive in the Android planner</small>
+            </label>
+          </div>
+          <div class="warning" id="plan-warning" role="status"></div>
+          <div class="parts" id="parts" aria-live="polite"></div>
+          <div class="button-row">
+            <button class="secondary back-button" data-back="1">← Back</button>
+            <button class="primary" id="build-plan">Refresh plan <span>↻</span></button>
+            <button class="primary" id="start-export">Preview export <span>→</span></button>
+          </div>
+        </article>
+
+        <article class="card panel hidden" id="export-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Step 3</p>
+              <h2>Export stays visible</h2>
+            </div>
+            <span class="counter" id="export-mode">Fast</span>
+          </div>
+          <div class="export-state" id="export-state">
+            <div class="spinner" aria-hidden="true"></div>
+            <div><strong id="export-title">Preparing private temporary files…</strong><span id="export-detail">The Android app will validate each part before gallery publication.</span></div>
+          </div>
+          <div class="progress-track"><div class="progress-bar" id="progress-bar"></div></div>
+          <div class="progress-label"><span id="progress-part">Part 1 of 3</span><span id="progress-percent">0%</span></div>
+          <div class="integrity-list">
+            <div><span class="check-dot pending" id="check-bound"></span><span><strong>Hard maximum</strong><small>Video and audio end are validated.</small></span></div>
+            <div><span class="check-dot pending" id="check-source"></span><span><strong>Source untouched</strong><small>Input is opened read-only.</small></span></div>
+            <div><span class="check-dot pending" id="check-gallery"></span><span><strong>Gallery publication</strong><small>Only a complete valid file becomes visible.</small></span></div>
+          </div>
+          <div class="button-row">
+            <button class="secondary" id="cancel-export">Cancel preview</button>
+          </div>
+        </article>
+
+        <article class="card panel hidden" id="results-panel">
+          <div class="panel-heading">
+            <div>
+              <p class="eyebrow">Step 4</p>
+              <h2 id="results-title">Ready results</h2>
+            </div>
+            <span class="counter success-label">Validated demo</span>
+          </div>
+          <p id="results-copy">In the Android app, these files would be published only after validation. This preview created no files.</p>
+          <div class="result-list" id="result-list"></div>
+          <div class="success-box"><strong>Next part stays in order.</strong><span>Share next part will hand one validated file to WhatsApp; it will never hide a failed or over-limit part.</span></div>
+          <button class="secondary" id="start-over">← Review the plan again</button>
+        </article>
+      </div>
+
+      <aside class="card explainer">
+        <p class="eyebrow">Promise to review</p>
+        <h2 id="explainer-title">Fast vs Exact</h2>
+        <p id="explainer-copy">Fast keeps original bits and is quick, but a requested cut can move earlier. It never moves later than the hard maximum.</p>
+        <div class="legend"><span class="legend-line fast-line"></span><span>planned safe boundary</span></div>
+        <div class="legend"><span class="legend-line target-line"></span><span>requested boundary</span></div>
+        <div class="mini-timeline" aria-label="Illustration of safe and requested boundaries">
+          <span class="timeline-track"></span><span class="target-mark mark-one"></span><span class="safe-mark safe-one"></span><span class="target-mark mark-two"></span><span class="safe-mark safe-two"></span>
+        </div>
+        <div class="callout"><strong>Hard maximum</strong><span>Any candidate that ends over the selected limit is rejected and removed before the gallery sees it.</span></div>
+        <div class="callout"><strong>No silent fallback</strong><span>Fast does not quietly become Exact. The mode and actual conversion are always shown.</span></div>
+        <div class="callout"><strong>Offline by design</strong><span>No accounts, uploads, watermarks, ads, or paid APIs are part of this flow.</span></div>
+      </aside>
+    </section>
+
+    <footer>Provisional Android identity: <code>com.saturogojo.videosplitter</code> · confirm before release setup</footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

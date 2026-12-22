@@ -1,0 +1,58 @@
+name: Android M0 checks
+
+# Manual-only until the user has checked GitHub billing and configured a hard stop.
+# This prevents an ordinary push from starting metered CI unexpectedly.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: android-m0-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    name: Build and verify M0
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+
+      - name: Set up Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install the declared Android SDK packages
+        shell: bash
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+
+      - name: Set up free Gradle distribution
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.13'
+
+      - name: Run unit tests, lint and assemble the debug APK
+        run: gradle --no-daemon --console=plain :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+
+      - name: Check project guardrails
+        run: python3 tools/check_project.py
+
+      - name: Check APK 16 KB native-library alignment
+        run: python3 tools/check_16kb_apk.py app/build/outputs/apk/debug/app-debug.apk
+
+      - name: Upload short-lived debug APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: video-splitter-debug-${{ github.sha }}
+          path: app/build/outputs/apk/debug/app-debug.apk
+          retention-days: 3
