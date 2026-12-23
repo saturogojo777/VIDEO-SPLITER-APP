@@ -108,6 +108,18 @@ jobs:
               tail -n 160 "$GRADLE_LOG"
               echo '```'
             } >> "$GITHUB_STEP_SUMMARY"
+
+            DIAGNOSTIC_LINES=$(grep -E '(^e: |error:|FAILURE:|What went wrong|Execution failed|Could not |Unresolved reference|Compilation error|FAILED)' "$GRADLE_LOG" | tail -n 40 || true)
+            if [[ -z "$DIAGNOSTIC_LINES" ]]; then
+              DIAGNOSTIC_LINES=$(tail -n 20 "$GRADLE_LOG")
+            fi
+            while IFS= read -r line; do
+              [[ -z "$line" ]] && continue
+              line=${line//'%'/'%25'}
+              line=${line//$'\r'/'%0D'}
+              line=${line//$'\n'/'%0A'}
+              echo "::error title=Gradle diagnostic::$line"
+            done <<< "$DIAGNOSTIC_LINES"
             exit "$GRADLE_STATUS"
           fi
           {
