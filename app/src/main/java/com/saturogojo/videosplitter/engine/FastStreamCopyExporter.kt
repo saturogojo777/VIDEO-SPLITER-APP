@@ -6,7 +6,9 @@ import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMuxer
 import android.net.Uri
+import androidx.annotation.OptIn
 import androidx.media3.common.MimeTypes
+import androidx.media3.common.util.UnstableApi
 import java.io.File
 import java.nio.ByteBuffer
 import kotlin.math.max
@@ -18,6 +20,7 @@ import kotlin.math.max
  * against the selected safe start, and the caller still has to validate the closed output before it
  * can be published.
  */
+@OptIn(UnstableApi::class)
 class FastStreamCopyExporter(private val context: Context) {
     fun export(
         uri: Uri,

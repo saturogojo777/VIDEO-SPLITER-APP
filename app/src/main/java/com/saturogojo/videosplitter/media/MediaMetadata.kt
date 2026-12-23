@@ -7,7 +7,9 @@ import android.media.MediaFormat
 import android.media.MediaMetadataRetriever
 import android.net.Uri
 import android.provider.OpenableColumns
+import androidx.annotation.OptIn
 import androidx.media3.common.MimeTypes
+import androidx.media3.common.util.UnstableApi
 import java.io.IOException
 import java.util.Locale
 
@@ -33,6 +35,7 @@ data class VideoMetadata(
 
 class MediaProbeException(message: String, cause: Throwable? = null) : IOException(message, cause)
 
+@OptIn(UnstableApi::class)
 object MediaProbe {
     fun read(context: Context, uri: Uri): VideoMetadata {
         val resolver = context.contentResolver

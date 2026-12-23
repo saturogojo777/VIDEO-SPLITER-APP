@@ -4,13 +4,16 @@ import android.content.Context
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.net.Uri
+import androidx.annotation.OptIn
 import androidx.media3.common.MimeTypes
+import androidx.media3.common.util.UnstableApi
 import java.io.IOException
 
 /**
  * Reads the previous sync sample for each requested part. This only inspects the source; it never
  * rewrites it. A non-zero difference is shown as a warning rather than hidden behind Exact mode.
  */
+@OptIn(UnstableApi::class)
 object FastBoundaryAnalyzer {
     fun assess(
         context: Context,

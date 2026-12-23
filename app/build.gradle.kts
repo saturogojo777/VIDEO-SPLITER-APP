@@ -43,8 +43,8 @@ android {
 
     packaging {
         jniLibs {
-            // Compressed native libraries are extracted by Android and avoid a zip/ELF page-size mismatch.
-            useLegacyPackaging = true
+            // AGP 8.5.1+ keeps native libraries uncompressed and 16 KiB page-aligned.
+            useLegacyPackaging = false
         }
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
