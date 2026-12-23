@@ -3,7 +3,9 @@ package com.saturogojo.videosplitter.engine
 import android.media.MediaExtractor
 import android.media.MediaMetadataRetriever
 import android.media.MediaFormat
+import androidx.annotation.OptIn
 import androidx.media3.common.MimeTypes
+import androidx.media3.common.util.UnstableApi
 import java.io.File
 import java.io.IOException
 
@@ -16,6 +18,7 @@ data class OutputValidationReport(
 
 class OutputValidationException(message: String) : IOException(message)
 
+@OptIn(UnstableApi::class)
 object OutputBoundsValidator {
     fun validate(file: File, maxDurationMs: Long): OutputValidationReport {
         if (!file.isFile || file.length() <= 0L) {

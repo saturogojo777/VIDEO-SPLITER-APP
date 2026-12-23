@@ -42,6 +42,10 @@ android {
     }
 
     packaging {
+        jniLibs {
+            // AGP 8.5.1+ keeps native libraries uncompressed and 16 KiB page-aligned.
+            useLegacyPackaging = false
+        }
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }

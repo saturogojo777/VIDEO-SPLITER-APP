@@ -3,7 +3,9 @@ package com.saturogojo.videosplitter.engine
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
+import androidx.annotation.OptIn
 import androidx.media3.common.MediaItem
+import androidx.media3.common.util.ExperimentalApi
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.transformer.EditedMediaItem
 import androidx.media3.transformer.ExportException
@@ -16,7 +18,7 @@ import java.io.File
  * Explicit Exact path: Media3 Transformer clips and re-encodes the requested range. It is never
  * used as an implicit fallback for Fast.
  */
-@OptIn(UnstableApi::class)
+@OptIn(UnstableApi::class, ExperimentalApi::class)
 class ExactTransformerExporter(private val context: Context) {
     suspend fun export(
         uri: android.net.Uri,

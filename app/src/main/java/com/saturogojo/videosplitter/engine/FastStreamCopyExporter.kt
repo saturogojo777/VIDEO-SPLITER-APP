@@ -6,7 +6,9 @@ import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMuxer
 import android.net.Uri
+import androidx.annotation.OptIn
 import androidx.media3.common.MimeTypes
+import androidx.media3.common.util.UnstableApi
 import java.io.File
 import java.nio.ByteBuffer
 import kotlin.math.max
@@ -18,6 +20,7 @@ import kotlin.math.max
  * against the selected safe start, and the caller still has to validate the closed output before it
  * can be published.
  */
+@OptIn(UnstableApi::class)
 class FastStreamCopyExporter(private val context: Context) {
     fun export(
         uri: Uri,
@@ -99,7 +102,7 @@ class FastStreamCopyExporter(private val context: Context) {
                             0,
                             sampleSize,
                             normalizedPtsUs,
-                            extractor.sampleFlags,
+                            toMuxerFlags(extractor.sampleFlags),
                         )
                         muxerInstance.writeSampleData(outputTrackBySourceTrack.getValue(sampleTrack), buffer, bufferInfo)
                         writtenSamples += 1
@@ -119,6 +122,20 @@ class FastStreamCopyExporter(private val context: Context) {
             extractor.release()
         }
         return assessment
+    }
+
+    private fun toMuxerFlags(sampleFlags: Int): Int {
+        require(sampleFlags and MediaExtractor.SAMPLE_FLAG_ENCRYPTED == 0) {
+            "Fast copy does not support encrypted samples"
+        }
+        var muxerFlags = 0
+        if (sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0) {
+            muxerFlags = muxerFlags or MediaCodec.BUFFER_FLAG_KEY_FRAME
+        }
+        if (sampleFlags and MediaExtractor.SAMPLE_FLAG_PARTIAL_FRAME != 0) {
+            muxerFlags = muxerFlags or MediaCodec.BUFFER_FLAG_PARTIAL_FRAME
+        }
+        return muxerFlags
     }
 
     private fun findSafeStartMs(uri: Uri, part: ExportPart): Long {

@@ -202,15 +202,25 @@ jobs:
           python3 tools/check_project.py 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Check APK 16 KB native-library alignment
+        id: alignment
+        continue-on-error: true
         shell: bash
         run: |
           set -o pipefail
           python3 tools/check_16kb_apk.py app/build/outputs/apk/debug/app-debug.apk 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upload short-lived debug APK
+        if: always()
         uses: actions/upload-artifact@v4
         with:
           name: video-splitter-debug-${{ github.sha }}
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
           retention-days: 3
+
+      - name: Fail if 16 KB alignment check failed
+        if: steps.alignment.outcome == 'failure'
+        shell: bash
+        run: |
+          echo "The APK failed the 16 KB native-library alignment check." >&2
+          exit 1
