@@ -56,9 +56,31 @@ button.primary, button.secondary { display: inline-flex; align-items: center; ju
 .result-banner { display: flex; gap: 10px; align-items: flex-start; padding: 13px; border-radius: 12px; color: var(--green); background: var(--green-soft); }.result-banner.partial { color: var(--amber); background: var(--amber-soft); }.result-icon { display: grid; place-items: center; width: 23px; height: 23px; flex: 0 0 auto; border-radius: 7px; color: #fff; background: var(--green); font-size: .72rem; font-weight: 900; }.partial .result-icon { background: var(--amber); }.result-banner strong, .result-banner span:not(.result-icon) { display: block; }.result-banner strong { font-size: .78rem; }.result-banner span:not(.result-icon) { margin-top: 3px; color: inherit; opacity: .86; font-size: .7rem; line-height: 1.4; }.result-list { margin: 17px 0; }.result-row { grid-template-columns: auto minmax(0, 1fr) auto auto; }.result-row.valid { border-color: #cce9dd; }.result-row.failed { border-color: #edc8ca; background: #fffafa; }.result-row .tag { justify-self: end; }.row-share { padding: 6px 8px; border: 1px solid #cbd6e3; border-radius: 8px; color: var(--blue); background: #fff; font-size: .68rem; font-weight: 800; }.row-share:hover { border-color: var(--blue); }.success-box { display: grid; gap: 3px; padding: 13px; margin: 15px 0; border-radius: 11px; color: var(--green); background: var(--green-soft); }.success-box strong { font-size: .78rem; }.success-box span { color: #356f59; font-size: .7rem; line-height: 1.4; }
 .explainer { position: sticky; top: 18px; padding: 22px; }.explainer-heading { display: flex; justify-content: space-between; align-items: start; }.lock-badge { color: var(--green); background: var(--green-soft); font-size: .62rem; text-transform: uppercase; letter-spacing: .05em; }.explainer p:not(.eyebrow) { color: var(--muted); font-size: .8rem; line-height: 1.55; }.legend { display: flex; align-items: center; gap: 8px; margin: 8px 0; color: var(--muted); font-size: .7rem; }.legend-line { width: 24px; border-top: 2px solid; }.fast-line { border-color: var(--blue); }.target-line { border-color: #eaa143; border-top-style: dashed; }.mini-timeline { position: relative; height: 45px; margin: 13px 0 19px; }.timeline-track { position: absolute; top: 20px; left: 0; right: 0; height: 5px; border-radius: 5px; background: #dce5f3; }.target-mark, .safe-mark { position: absolute; top: 11px; width: 2px; height: 23px; }.target-mark { border-left: 2px dashed #eaa143; }.safe-mark { background: var(--blue); }.mark-one { left: 36%; }.safe-one { left: 32%; }.mark-two { left: 72%; }.safe-two { left: 68%; }.callout { padding: 13px 0 0; margin-top: 13px; border-top: 1px solid var(--line); }.callout strong, .callout span { display: block; }.callout strong { font-size: .77rem; }.callout span { margin-top: 3px; color: var(--muted); font-size: .7rem; line-height: 1.45; }.open-note { display: flex; gap: 8px; align-items: flex-start; padding: 11px; margin-top: 17px; border-radius: 11px; color: var(--blue-deep); background: var(--blue-soft); font-size: .7rem; line-height: 1.4; }.open-note > span:first-child { font-size: .9rem; }.open-note strong { display: block; font-size: .72rem; }
 .toast { position: fixed; right: 24px; bottom: 24px; z-index: 10; max-width: 340px; padding: 12px 14px; border: 1px solid #cbd6e3; border-radius: 11px; color: var(--ink); background: #fff; box-shadow: 0 14px 35px rgba(23,34,51,.16); font-size: .75rem; font-weight: 750; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .2s ease, transform .2s ease; }.toast.show { opacity: 1; transform: translateY(0); }.hidden { display: none !important; }.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }footer { margin-top: 25px; color: var(--muted); text-align: center; font-size: .68rem; }
+.topbar-actions { display: inline-flex; align-items: center; gap: 10px; }
+.top-action { min-height: 42px; padding: 9px 13px; border: 1px solid #cbd6e3; border-radius: 10px; color: var(--ink); background: var(--surface); font-size: .78rem; font-weight: 800; }
+.top-action:hover { border-color: var(--blue); color: var(--blue); }
+.settings-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin: 22px 0; }
+.settings-grid label { display: grid; gap: 8px; color: var(--muted); font-size: .82rem; font-weight: 800; }
+.pledge, .notice-card { display: grid; gap: 7px; margin-top: 14px; padding: 16px; border: 1px solid var(--line); border-radius: 16px; background: rgba(255,255,255,.035); }
+.pledge span, .notice-card span { color: var(--muted); line-height: 1.5; }
+.check-row { display: flex !important; align-items: center; gap: 10px; margin-top: 7px; color: var(--ink) !important; font-size: .78rem !important; }
+.check-row input { width: 18px; height: 18px; accent-color: var(--blue); }
+.notification-card { display: flex; align-items: center; gap: 11px; padding: 12px; margin-bottom: 15px; border: 1px solid #cbd6fb; border-radius: 13px; color: var(--blue-deep); background: var(--blue-soft); }
+.notification-card > div { min-width: 0; flex: 1; }
+.notification-card strong, .notification-card span { display: block; }
+.notification-card strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .72rem; }
+.notification-card span { margin-top: 3px; color: #53628c; font-size: .68rem; line-height: 1.35; }
+.notification-icon { display: grid; place-items: center; width: 27px; height: 27px; flex: 0 0 auto; border-radius: 8px; color: #fff !important; background: var(--blue); font-size: .72rem; }
+.notification-cancel { min-height: 38px; padding: 7px 10px; border: 1px solid #9fb2ee; border-radius: 9px; color: var(--blue-deep); background: #fff; font-size: .7rem; font-weight: 850; }
+.quick-preview { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding: 13px; margin: 16px 0; border: 1px solid #cce9dd; border-radius: 12px; background: var(--green-soft); }
+.quick-preview > div { display: grid; gap: 3px; min-width: 0; }
+.quick-preview strong { font-size: .78rem; }
+.quick-preview span { color: var(--muted); font-size: .7rem; line-height: 1.4; }
+.row-preview, .row-share { min-height: 34px; padding: 6px 8px; border: 1px solid #cbd6e3; border-radius: 8px; color: var(--blue); background: #fff; font-size: .68rem; font-weight: 800; }
+.row-preview:hover, .row-share:hover { border-color: var(--blue); }
 @keyframes spin { to { transform: rotate(360deg); } }
 @media (max-width: 900px) { .layout { grid-template-columns: 1fr; }.explainer { position: static; }.home-intro { grid-template-columns: minmax(0, 1fr) 220px; } }
-@media (max-width: 700px) { .page-shell { width: min(100% - 24px, 680px); padding-top: 18px; }.topbar { align-items: flex-start; }.home-intro { grid-template-columns: 1fr; }.hero-orbit { height: 175px; }.promise-grid, .review-summary { grid-template-columns: 1fr; }.promise { padding-bottom: 9px; }.field-grid, .control-row, .mode-grid, .segmented, .trim-controls { grid-template-columns: 1fr; }.scenario-box { align-items: stretch; flex-direction: column; }.scenario-select { min-width: 0; }.panel { padding: 19px; }.panel-heading { display: block; }.step-count { display: inline-block; margin-top: 10px; }.result-row { grid-template-columns: auto minmax(0, 1fr) auto; }.row-share { grid-column: 2 / -1; justify-self: start; }.result-row .tag { grid-column: 3; grid-row: 1; }.button-row > button, .export-actions > button { flex: 1; }.export-actions .primary { margin-left: 0; } }
+@media (max-width: 700px) { .page-shell { width: min(100% - 24px, 680px); padding-top: 18px; }.topbar { align-items: flex-start; }.topbar-actions { align-items: flex-end; flex-direction: column; gap: 7px; }.home-intro { grid-template-columns: 1fr; }.hero-orbit { height: 175px; }.promise-grid, .review-summary { grid-template-columns: 1fr; }.promise { padding-bottom: 9px; }.field-grid, .control-row, .mode-grid, .segmented, .trim-controls, .settings-grid { grid-template-columns: 1fr; }.scenario-box { align-items: stretch; flex-direction: column; }.scenario-select { min-width: 0; }.panel { padding: 19px; }.panel-heading { display: block; }.step-count { display: inline-block; margin-top: 10px; }.result-row { grid-template-columns: auto minmax(0, 1fr) auto; }.row-preview, .row-share { grid-column: 2 / -1; justify-self: start; }.result-row .tag { grid-column: 3; grid-row: 1; }.button-row > button, .export-actions > button { flex: 1; }.export-actions .primary { margin-left: 0; } }
 @media (max-width: 470px) { .simulated-pill { font-size: .63rem; }.stepper { gap: 6px; }.step span { display: none; }.stepper i { width: 10px; }.home-intro h1 { font-size: 2.8rem; }.preview-label { display: block; }.preview-label span:last-child { display: block; margin-top: 4px; text-align: left; }.toast { right: 12px; left: 12px; bottom: 12px; max-width: none; } }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
 
@@ -71,7 +93,7 @@ button.primary, button.secondary { display: inline-flex; align-items: center; ju
         <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
         <span><strong>Video Splitter</strong><small>proposed direction · name open</small></span>
       </a>
-      <span class="simulated-pill"><span class="pulse-dot"></span> simulated processing</span>
+      <div class="topbar-actions"><button class="top-action" id="settings-open" data-action="settings">Settings</button><span class="simulated-pill"><span class="pulse-dot"></span> simulated processing</span></div>
     </header>
 
     <section class="prototype-banner" aria-label="Prototype notice">
@@ -82,11 +104,11 @@ button.primary, button.secondary { display: inline-flex; align-items: center; ju
     <nav class="stepper" aria-label="Prototype flow steps">
       <button class="step active" data-step="1"><b>01</b><span>Home</span></button>
       <i aria-hidden="true"></i>
-      <button class="step" data-step="2"><b>02</b><span>Choose Video</span></button>
+      <button class="step" data-step="2"><b>02</b><span>Choose video</span></button>
       <i aria-hidden="true"></i>
-      <button class="step" data-step="3"><b>03</b><span>Split or Trim</span></button>
+      <button class="step" data-step="3"><b>03</b><span>Split or trim</span></button>
       <i aria-hidden="true"></i>
-      <button class="step" data-step="4"><b>04</b><span>Review Parts</span></button>
+      <button class="step" data-step="4"><b>04</b><span>Review parts</span></button>
       <i aria-hidden="true"></i>
       <button class="step" data-step="5"><b>05</b><span>Export</span></button>
       <i aria-hidden="true"></i>
@@ -120,6 +142,17 @@ button.primary, button.secondary { display: inline-flex; align-items: center; ju
             <div><p class="eyebrow">Recent output · illustrative</p><strong>Weekend walk · 3 parts</strong><span>Last opened today · nothing is stored by this preview</span></div>
             <span class="tag neutral">Demo only</span>
           </div>
+        </article>
+
+        <article class="card panel hidden" id="settings-panel">
+          <div class="panel-heading"><div><p class="eyebrow">Minimal settings</p><h2>Make the defaults yours</h2><p class="subhead">These controls are simulated preferences only. The Android app stores settings locally with lightweight DataStore.</p></div><span class="step-count">On device</span></div>
+          <div class="settings-grid">
+            <label>Default mode<select id="settings-mode"><option value="fast">Fast copy</option><option value="exact">Exact re-encode</option></select></label>
+            <label>Default duration<select id="settings-duration"><option value="15">15 seconds</option><option value="30" selected>30 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option></select></label>
+          </div>
+          <div class="pledge"><strong>Offline privacy pledge</strong><span>No INTERNET permission, no upload, no account, no ads and no watermark. Source media stays read-only.</span><label class="check-row"><input id="settings-privacy" type="checkbox"> I understand this preview is local-first.</label></div>
+          <div class="notice-card"><strong>Open-source notices</strong><span>AndroidX, Compose and Media3 are Apache-2.0 dependencies with their own notices. The preview copies no GPL code.</span></div>
+          <div class="button-row"><button class="secondary" data-action="home">← Back home</button></div>
         </article>
 
         <article class="card panel hidden" id="choose-panel">
@@ -187,6 +220,7 @@ button.primary, button.secondary { display: inline-flex; align-items: center; ju
         <article class="card panel hidden" id="export-panel">
           <div class="panel-heading"><div><p class="eyebrow">Step 5 · simulated only</p><h2 id="export-title">Export stays visible</h2><p class="subhead" id="export-subhead">Temporary work would remain private until each part passes validation.</p></div><span class="step-count" id="export-mode">Fast</span></div>
           <div class="export-state" id="export-state"><div class="spinner" aria-hidden="true"></div><div><strong id="export-detail-title">Preparing private temporary files…</strong><span id="export-detail">No video is being encoded in this page.</span></div></div>
+          <div class="notification-card"><span class="notification-icon">▶</span><div><strong>Video Splitter · simulated foreground notification</strong><span id="notification-copy">Part 1 of 4 · cancel is available while work is running.</span></div><button class="notification-cancel" id="notification-cancel">Cancel</button></div>
           <div class="progress-track"><div class="progress-bar" id="progress-bar"></div></div><div class="progress-label"><span id="progress-part">Part 1 of 4</span><span id="progress-percent">0%</span></div>
           <div class="queue" id="export-queue" aria-live="polite"></div>
           <div class="integrity-list"><div><span class="check-dot pending" id="check-bound"></span><span><strong>Hard maximum</strong><small>Video and audio end would be checked.</small></span></div><div><span class="check-dot pending" id="check-source"></span><span><strong>Source untouched</strong><small>Input is opened read-only.</small></span></div><div><span class="check-dot pending" id="check-gallery"></span><span><strong>Gallery publication</strong><small>Only a complete valid file would become visible.</small></span></div></div>
@@ -196,6 +230,7 @@ button.primary, button.secondary { display: inline-flex; align-items: center; ju
         <article class="card panel hidden" id="results-panel">
           <div class="panel-heading"><div><p class="eyebrow">Step 6 · handoff</p><h2 id="results-title">Ready to share</h2><p class="subhead" id="results-copy">Only validated demo outputs appear here. The prototype created no files.</p></div><span class="step-count success-label">Validated demo</span></div>
           <div class="result-banner" id="result-banner"><span class="result-icon">✓</span><div><strong>Nothing reaches the gallery early.</strong><span>In the Android app, a validated output would be published privately and then made visible.</span></div></div>
+          <div class="quick-preview hidden" id="quick-preview"><div><p class="eyebrow">Quick playback · simulated</p><strong id="preview-name">part01of04.mp4</strong><span>In the Android app this opens a local content URI in an in-app player.</span></div><button class="text-button" id="close-preview">Close</button></div>
           <div class="result-list" id="result-list"></div>
           <div class="share-actions"><button class="primary" id="share-next">Share next <span>→</span></button><button class="secondary" id="share-all">Share all <span>↗</span></button></div>
           <div class="success-box"><strong>Ordered sharing is intentional.</strong><span>Share next hands off one validated file at a time. A failed or over-limit part never gets silently included.</span></div>
@@ -215,7 +250,7 @@ button.primary, button.secondary { display: inline-flex; align-items: center; ju
     </section>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <footer>Design checkpoint · processing is simulated · no Android implementation or deployment is part of this prototype</footer>
+    <footer>Design checkpoint · browser processing is simulated · Android performs the real offline export flow</footer>
   </main>
   <script>
 (() => {
@@ -248,9 +283,15 @@ button.primary, button.secondary { display: inline-flex; align-items: center; ju
     const number = Number(value);
     return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback;
   };
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+
+  function scrollToTop() {
+    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+  }
 
   function setStep(step) {
     state.step = step;
+    $('#settings-panel').classList.add('hidden');
     ['home', 'choose', 'edit', 'review', 'export', 'results'].forEach((name, index) => {
       $(`#${name}-panel`).classList.toggle('hidden', index + 1 !== step);
     });
@@ -260,7 +301,16 @@ button.primary, button.secondary { display: inline-flex; align-items: center; ju
       button.classList.toggle('complete', target < step);
       button.setAttribute('aria-current', target === step ? 'step' : 'false');
     });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTop();
+  }
+
+  function showSettings() {
+    ['home', 'choose', 'edit', 'review', 'export', 'results'].forEach((name) => $(`#${name}-panel`).classList.add('hidden'));
+    $('#settings-panel').classList.remove('hidden');
+    $('#settings-mode').value = localStorage.getItem('video-splitter-mode') || 'fast';
+    $('#settings-duration').value = localStorage.getItem('video-splitter-duration') || '30';
+    $('#settings-privacy').checked = localStorage.getItem('video-splitter-privacy') === 'true';
+    scrollToTop();
   }
 
   function readInputs() {
@@ -376,6 +426,8 @@ button.primary, button.secondary { display: inline-flex; align-items: center; ju
   function updateExportCopy(title, detail) {
     $('#export-detail-title').textContent = title;
     $('#export-detail').textContent = detail;
+    const part = state.parts.length ? Math.min(state.parts.length, Math.max(1, Math.ceil((state.progress / 100) * state.parts.length))) : 1;
+    $('#notification-copy').textContent = `${title} · Part ${part} of ${Math.max(1, state.parts.length)} · ${detail}`;
   }
 
   function finishExport() {
@@ -390,6 +442,7 @@ button.primary, button.secondary { display: inline-flex; align-items: center; ju
     $('#progress-part').textContent = `${state.parts.length} of ${state.parts.length} parts`;
     updateExportCopy('Validation complete', 'Every simulated part passed. In Android, only then would gallery publication begin.');
     $('#cancel-export').classList.add('hidden');
+    $('#notification-cancel').classList.add('hidden');
     $('#view-results').classList.remove('hidden');
     $('#retry-export').classList.add('hidden');
   }
@@ -404,6 +457,7 @@ button.primary, button.secondary { display: inline-flex; align-items: center; ju
     $('#progress-percent').textContent = '0%';
     $('#progress-part').textContent = `Part 1 of ${state.parts.length}`;
     $('#cancel-export').classList.remove('hidden');
+    $('#notification-cancel').classList.remove('hidden');
     $('#view-results').classList.add('hidden');
     $('#retry-export').classList.add('hidden');
     updateExportCopy('Preparing private temporary files…', 'No video is being encoded in this page.');
@@ -434,6 +488,7 @@ button.primary, button.secondary { display: inline-flex; align-items: center; ju
         state.statuses = state.statuses.map((status, index) => index === 1 ? 'failed' : index === 0 ? 'validated' : 'queued');
         updateExportCopy('Part 02 needs a retry', 'The simulated validator rejected this candidate. Earlier validated work stays available; nothing failed was published.');
         $('#cancel-export').classList.add('hidden');
+        $('#notification-cancel').classList.add('hidden');
         $('#view-results').classList.remove('hidden');
         $('#retry-export').classList.remove('hidden');
         renderQueue();
@@ -452,6 +507,7 @@ button.primary, button.secondary { display: inline-flex; align-items: center; ju
     state.failedIndex = null;
     renderQueue();
     $('#cancel-export').classList.add('hidden');
+    $('#notification-cancel').classList.add('hidden');
     $('#view-results').classList.remove('hidden');
     $('#retry-export').classList.add('hidden');
     updateExportCopy('Export canceled safely', 'Temporary work would be cleaned up. Any validated parts remain available; unfinished parts are not published.');
@@ -465,6 +521,7 @@ button.primary, button.secondary { display: inline-flex; align-items: center; ju
     state.statuses[retryIndex] = 'processing';
     setStep(5);
     $('#cancel-export').classList.add('hidden');
+    $('#notification-cancel').classList.remove('hidden');
     $('#view-results').classList.add('hidden');
     $('#retry-export').classList.add('hidden');
     updateExportCopy('Retrying Part 02…', 'Only the failed part is being retried in this simulation.');
@@ -499,12 +556,22 @@ button.primary, button.secondary { display: inline-flex; align-items: center; ju
       const failed = status === 'failed';
       const filename = state.plan === 'trim' ? 'trimmed_highlight.mp4' : `part${String(part.index).padStart(2, '0')}of${String(state.parts.length).padStart(2, '0')}.mp4`;
       const tag = valid ? (state.shared.has(index) ? 'shared in demo' : 'validated') : failed ? 'retry needed' : status === 'canceled' ? 'not written' : 'not reached';
-      return `<div class="result-row ${valid ? 'valid' : failed ? 'failed' : ''}"><span class="part-number">${String(part.index).padStart(2, '0')}</span><div><strong>${filename}</strong><small>${formatTime(part.start)} → ${formatTime(part.end)} · ${state.mode === 'fast' ? 'copy path' : 're-encode path'}</small></div><span class="tag ${valid ? 'success' : failed ? 'danger' : 'neutral'}">${tag}</span>${valid ? `<button class="row-share" data-share="${index}">Share</button>` : ''}</div>`;
+      return `<div class="result-row ${valid ? 'valid' : failed ? 'failed' : ''}"><span class="part-number">${String(part.index).padStart(2, '0')}</span><div><strong>${filename}</strong><small>${formatTime(part.start)} → ${formatTime(part.end)} · ${state.mode === 'fast' ? 'copy path' : 're-encode path'}</small></div><span class="tag ${valid ? 'success' : failed ? 'danger' : 'neutral'}">${tag}</span>${valid ? `<button class="row-preview" data-preview="${index}">Preview</button><button class="row-share" data-share="${index}">Share</button>` : ''}</div>`;
     }).join('');
     $('#retry-result').classList.toggle('hidden', !partial);
     $('#share-next').disabled = validated === 0;
     $('#share-all').disabled = validated === 0;
     $$('.row-share').forEach((button) => button.addEventListener('click', () => shareOne(Number(button.dataset.share))));
+    $$('.row-preview').forEach((button) => button.addEventListener('click', () => previewOne(Number(button.dataset.preview))));
+  }
+
+  function previewOne(index) {
+    const part = state.parts[index];
+    if (!part || state.statuses[index] !== 'validated') return;
+    const filename = state.plan === 'trim' ? 'trimmed_highlight.mp4' : `part${String(part.index).padStart(2, '0')}of${String(state.parts.length).padStart(2, '0')}.mp4`;
+    $('#preview-name').textContent = filename;
+    $('#quick-preview').classList.remove('hidden');
+    showToast('Quick playback is simulated; no media file is opened in this browser preview.');
   }
 
   function shareOne(index) {
@@ -540,6 +607,8 @@ button.primary, button.secondary { display: inline-flex; align-items: center; ju
     state.plan = 'split';
     state.failedIndex = null;
     state.canceled = false;
+    state.shared = new Set();
+    $('#quick-preview').classList.add('hidden');
     setStep(1);
   }
 
@@ -565,12 +634,17 @@ button.primary, button.secondary { display: inline-flex; align-items: center; ju
   }));
   ['duration', 'maximum', 'keyframe-spacing', 'trim-start', 'trim-end'].forEach((id) => $(`#${id}`).addEventListener('input', makeParts));
   $('#scenario').addEventListener('change', (event) => { state.scenario = event.target.value; });
-  $('#cancel-export').addEventListener('click', cancelExport);
+  $('#settings-mode').addEventListener('change', (event) => { localStorage.setItem('video-splitter-mode', event.target.value); });
+  $('#settings-duration').addEventListener('change', (event) => { localStorage.setItem('video-splitter-duration', event.target.value); });
+  $('#settings-privacy').addEventListener('change', (event) => { localStorage.setItem('video-splitter-privacy', String(event.target.checked)); });
+  $('#settings-open').addEventListener('click', showSettings);
+  $('#notification-cancel').addEventListener('click', cancelExport);
   $('#view-results').addEventListener('click', () => { renderResults(); setStep(6); });
   $('#retry-export').addEventListener('click', retryFailed);
   $('#retry-result').addEventListener('click', retryFailed);
   $('#share-next').addEventListener('click', shareNext);
   $('#share-all').addEventListener('click', shareAll);
+  $('#close-preview').addEventListener('click', () => $('#quick-preview').classList.add('hidden'));
   $$('.step').forEach((button) => button.addEventListener('click', () => {
     const target = Number(button.dataset.step);
     if (target === 1 || target < state.step || target === state.step) setStep(target);

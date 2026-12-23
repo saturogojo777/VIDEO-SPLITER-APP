@@ -14,10 +14,7 @@ import androidx.media3.transformer.Transformer
 import kotlinx.coroutines.suspendCancellableCoroutine
 import java.io.File
 
-/**
- * Explicit Exact path: Media3 Transformer clips and re-encodes the requested range. It is never
- * used as an implicit fallback for Fast.
- */
+/** Explicit Exact path: Media3 Transformer clips and re-encodes the requested range. */
 @OptIn(UnstableApi::class, ExperimentalApi::class)
 class ExactTransformerExporter(private val context: Context) {
     suspend fun export(
@@ -30,15 +27,18 @@ class ExactTransformerExporter(private val context: Context) {
         if (outputFile.exists()) outputFile.delete()
         suspendCancellableCoroutine<Unit> { continuation ->
             val handler = Handler(Looper.getMainLooper())
+            var transformer: Transformer? = null
             var pollRunnable: Runnable? = null
-            lateinit var transformer: Transformer
+            var startRunnable: Runnable? = null
             var settled = false
 
             fun settle(result: Result<Unit>) {
                 if (settled) return
                 settled = true
                 pollRunnable?.let(handler::removeCallbacks)
+                startRunnable?.let(handler::removeCallbacks)
                 token.setCancelAction(null)
+                transformer = null
                 if (continuation.isActive) continuation.resumeWith(result)
             }
 
@@ -60,27 +60,12 @@ class ExactTransformerExporter(private val context: Context) {
                 }
             }
 
-            transformer = Transformer.Builder(context.applicationContext)
-                .experimentalSetTrimOptimizationEnabled(false)
-                .addListener(listener)
-                .build()
-
-            val mediaItem = MediaItem.Builder()
-                .setUri(uri)
-                .setClippingConfiguration(
-                    MediaItem.ClippingConfiguration.Builder()
-                        .setStartPositionMs(part.rangeStartMs)
-                        .setEndPositionMs(part.rangeEndMs)
-                        .build(),
-                )
-                .build()
-            val editedMediaItem = EditedMediaItem.Builder(mediaItem).build()
-
             val progressHolder = ProgressHolder()
             pollRunnable = object : Runnable {
                 override fun run() {
+                    val activeTransformer = transformer ?: return
                     if (settled) return
-                    val progressState = transformer.getProgress(progressHolder)
+                    val progressState = activeTransformer.getProgress(progressHolder)
                     if (progressState == Transformer.PROGRESS_STATE_AVAILABLE) {
                         onProgress((progressHolder.progress / 100f).coerceIn(0f, 0.99f))
                     }
@@ -88,33 +73,53 @@ class ExactTransformerExporter(private val context: Context) {
                 }
             }
 
-            val startRunnable = Runnable {
+            startRunnable = Runnable {
+                if (settled) return@Runnable
                 if (token.isCancelled) {
                     settle(Result.failure(ExportCancelledException()))
                     return@Runnable
                 }
-                token.setCancelAction {
-                    handler.post {
-                        if (!settled) {
-                            transformer.cancel()
-                            settle(Result.failure(ExportCancelledException()))
+                try {
+                    // Transformer construction, start and progress polling all happen on main.
+                    val activeTransformer = Transformer.Builder(context.applicationContext)
+                        .experimentalSetTrimOptimizationEnabled(false)
+                        .addListener(listener)
+                        .build()
+                    transformer = activeTransformer
+                    val mediaItem = MediaItem.Builder()
+                        .setUri(uri)
+                        .setClippingConfiguration(
+                            MediaItem.ClippingConfiguration.Builder()
+                                .setStartPositionMs(part.rangeStartMs)
+                                .setEndPositionMs(part.rangeEndMs)
+                                .build(),
+                        )
+                        .build()
+                    val editedMediaItem = EditedMediaItem.Builder(mediaItem).build()
+                    token.setCancelAction {
+                        handler.post {
+                            if (!settled) {
+                                activeTransformer.cancel()
+                                settle(Result.failure(ExportCancelledException()))
+                            }
                         }
                     }
-                }
-                try {
-                    transformer.start(editedMediaItem, outputFile.absolutePath)
+                    activeTransformer.start(editedMediaItem, outputFile.absolutePath)
                     handler.post(pollRunnable!!)
                 } catch (error: Throwable) {
                     settle(Result.failure(error))
                 }
             }
-            handler.post(startRunnable)
+            handler.post(startRunnable!!)
 
             continuation.invokeOnCancellation {
                 token.setCancelAction(null)
-                handler.removeCallbacks(startRunnable)
+                handler.post {
+                    transformer?.cancel()
+                    transformer = null
+                }
+                startRunnable?.let(handler::removeCallbacks)
                 pollRunnable?.let(handler::removeCallbacks)
-                handler.post { runCatching { transformer.cancel() } }
                 outputFile.delete()
             }
         }

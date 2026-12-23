@@ -30,15 +30,24 @@ class FastStreamCopyExporter(private val context: Context) {
         onProgress: (Float) -> Unit,
     ): FastBoundaryAssessment {
         val safeStartMs = findSafeStartMs(uri, part)
+        val effectiveEndMs = minOf(
+            part.rangeEndMs,
+            safeStartMs + part.maxDurationMs,
+        )
+        require(effectiveEndMs > safeStartMs) { "Fast could not find a positive output range" }
+        val warning = buildList {
+            if (safeStartMs < part.rangeStartMs) {
+                add("Fast copied from the previous keyframe at ${safeStartMs / 1_000}s; the requested start may be approximate.")
+            }
+            if (effectiveEndMs < part.rangeEndMs) {
+                add("Fast capped the end at ${effectiveEndMs / 1_000}s to keep the hard maximum.")
+            }
+        }.takeIf { it.isNotEmpty() }?.joinToString(" ")
         val assessment = FastBoundaryAssessment(
             partIndex = part.index,
             requestedStartMs = part.rangeStartMs,
             safeStartMs = safeStartMs,
-            warning = if (safeStartMs < part.rangeStartMs) {
-                "Fast copied from the previous keyframe at ${safeStartMs / 1_000}s; the requested start may be approximate."
-            } else {
-                null
-            },
+            warning = warning,
         )
         if (outputFile.exists()) outputFile.delete()
 
@@ -81,9 +90,9 @@ class FastStreamCopyExporter(private val context: Context) {
                     256 * 1024
                 }
             }.coerceAtLeast(64 * 1024)
-            val buffer = ByteBuffer.allocateDirect(maxInputSize)
+            var buffer = ByteBuffer.allocateDirect(maxInputSize)
             val bufferInfo = MediaCodec.BufferInfo()
-            val endUs = part.rangeEndMs * 1_000L
+            val endUs = effectiveEndMs * 1_000L
             var writtenSamples = 0L
             var lastProgressUs = safeStartMs * 1_000L
 
@@ -94,6 +103,11 @@ class FastStreamCopyExporter(private val context: Context) {
                 if (sampleTrack < 0 || sampleTimeUs < 0 || sampleTimeUs >= endUs) break
 
                 if (sampleTimeUs >= safeStartMs * 1_000L && sampleTrack in outputTrackBySourceTrack) {
+                    val expectedSampleSize = extractor.sampleSize
+                    if (expectedSampleSize > buffer.capacity().toLong()) {
+                        require(expectedSampleSize <= Int.MAX_VALUE) { "Sample is too large to copy safely" }
+                        buffer = ByteBuffer.allocateDirect(expectedSampleSize.toInt())
+                    }
                     buffer.clear()
                     val sampleSize = extractor.readSampleData(buffer, 0)
                     if (sampleSize > 0) {

@@ -94,6 +94,7 @@ class SplitEngine(context: Context) {
                     }
                     token.throwIfCancelled()
                     val report = OutputBoundsValidator.validate(tempFile, part.maxDurationMs)
+                    token.throwIfCancelled()
                     val published = publisher.publishValidated(
                         sourceFile = tempFile,
                         displayName = part.fileName,
@@ -101,7 +102,7 @@ class SplitEngine(context: Context) {
                     validated += ValidatedClip(
                         part = part,
                         uri = published.uri,
-                        durationMs = report.containerDurationMs,
+                        durationMs = report.maxTrackDurationMs,
                         sizeBytes = report.sizeBytes,
                         mode = request.mode,
                         warning = warning,
@@ -127,7 +128,7 @@ class SplitEngine(context: Context) {
                     tempFile.delete()
                     failures += FailedClip(
                         part = part,
-                        message = error.message ?: "The part could not be validated and was removed",
+                        message = error.toUserMessage(request.mode),
                     )
                 } finally {
                     tempFile.delete()
@@ -155,6 +156,31 @@ class SplitEngine(context: Context) {
         appContext.cacheDir,
         "videosplitter-${part.index}-${UUID.randomUUID()}.mp4",
     )
+
+    private fun Throwable.toUserMessage(mode: ExportMode): String {
+        val messages = generateSequence(this) { it.cause }
+            .mapNotNull { it.message?.takeIf(String::isNotBlank) }
+            .toList()
+        val detail = messages.firstOrNull() ?: "The part could not be validated and was removed"
+        val searchable = messages.joinToString(" ").lowercase()
+        return when {
+            listOf("codec", "decoder", "encoder", "mime", "muxer", "unsupported").any { term -> searchable.contains(term) } -> {
+                if (mode == ExportMode.FAST) {
+                    "Fast copy cannot handle this codec or container. Try Exact re-encode. Detail: $detail"
+                } else {
+                    "This device could not decode or encode the selected codec. Try another video. Detail: $detail"
+                }
+            }
+            detail.contains("duration", ignoreCase = true) || detail.contains("track", ignoreCase = true) -> {
+                "Closed-file validation rejected this part. Check the source tracks and duration. Detail: $detail"
+            }
+            else -> detail
+        }
+    }
+
+    fun cleanupTemporaryFiles() {
+        cleanupStaleTempFiles()
+    }
 
     private fun cleanupStaleTempFiles() {
         appContext.cacheDir.listFiles()

@@ -1,6 +1,9 @@
 package com.saturogojo.videosplitter.engine
 
 import android.net.Uri
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import com.saturogojo.videosplitter.core.PlannedPart
 
 /** User-visible processing choice. Fast never silently falls through to Exact. */
@@ -43,8 +46,8 @@ data class ExportRequest(
 ) {
     init {
         require(parts.isNotEmpty()) { "At least one export part is required" }
-        require(parts.map { it.index } == parts.map { it.index }.sorted()) {
-            "Export parts must be ordered"
+        require(parts.map { it.index }.zipWithNext().all { (previous, next) -> previous < next }) {
+            "Export parts must be strictly ordered"
         }
     }
 }
@@ -56,7 +59,7 @@ data class FastBoundaryAssessment(
     val warning: String?,
 ) {
     val isApproximate: Boolean
-        get() = safeStartMs != requestedStartMs
+        get() = warning != null
 }
 
 data class ExportProgress(
@@ -92,3 +95,29 @@ data class ExportBatchResult(
 )
 
 class ExportCancelledException : Exception("Export cancelled")
+
+enum class ExportPhase {
+    IDLE,
+    RUNNING,
+    COMPLETED,
+    CANCELLED,
+    FAILED,
+}
+
+data class ExportServiceState(
+    val operationId: String? = null,
+    val phase: ExportPhase = ExportPhase.IDLE,
+    val progress: ExportProgress? = null,
+    val result: ExportBatchResult? = null,
+    val errorMessage: String? = null,
+)
+
+/** Process-local state bridge between the foreground service and the Compose UI. */
+object ExportSession {
+    private val mutableState = MutableStateFlow(ExportServiceState())
+    val state: StateFlow<ExportServiceState> = mutableState.asStateFlow()
+
+    fun publish(value: ExportServiceState) {
+        mutableState.value = value
+    }
+}

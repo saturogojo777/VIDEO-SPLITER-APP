@@ -14,7 +14,10 @@ data class OutputValidationReport(
     val containerDurationMs: Long,
     val trackEndMs: Map<String, Long>,
     val sizeBytes: Long,
-)
+) {
+    val maxTrackDurationMs: Long
+        get() = trackEndMs.values.maxOrNull() ?: 0L
+}
 
 class OutputValidationException(message: String) : IOException(message)
 
@@ -36,44 +39,63 @@ object OutputBoundsValidator {
                 ?: throw OutputValidationException("The closed export has no readable duration")
             if (containerDurationMs > maxDurationMs) {
                 throw OutputValidationException(
-                    "Output duration ${containerDurationMs} ms exceeds the ${maxDurationMs} ms hard limit",
+                    "Container duration ${containerDurationMs} ms exceeds the ${maxDurationMs} ms hard limit",
                 )
             }
 
             extractor.setDataSource(file.absolutePath)
-            val trackEndUs = linkedMapOf<String, Long>()
-            var selectedTrackCount = 0
+            val trackInfos = mutableListOf<TrackInfo>()
             for (trackIndex in 0 until extractor.trackCount) {
                 val format = extractor.getTrackFormat(trackIndex)
                 val mime = format.getString(MediaFormat.KEY_MIME) ?: continue
                 if (!MimeTypes.isVideo(mime) && !MimeTypes.isAudio(mime)) continue
+                val declaredDurationUs = if (format.containsKey(MediaFormat.KEY_DURATION)) {
+                    format.getLong(MediaFormat.KEY_DURATION).coerceAtLeast(0L)
+                } else {
+                    0L
+                }
                 extractor.selectTrack(trackIndex)
-                selectedTrackCount += 1
+                trackInfos += TrackInfo(trackIndex, mime, declaredDurationUs)
             }
-            if (selectedTrackCount == 0) {
-                throw OutputValidationException("The closed export has no audio or video track")
+            if (trackInfos.none { MimeTypes.isVideo(it.mime) }) {
+                throw OutputValidationException("The closed export has no video track")
+            }
+            if (trackInfos.isEmpty()) {
+                throw OutputValidationException("The closed export has no supported audio or video track")
             }
 
+            val lastSampleUs = LongArray(extractor.trackCount) { -1L }
             while (true) {
                 val trackIndex = extractor.sampleTrackIndex
                 val sampleTimeUs = extractor.sampleTime
-                if (trackIndex < 0 || sampleTimeUs < 0) break
-                val format = extractor.getTrackFormat(trackIndex)
-                val mime = format.getString(MediaFormat.KEY_MIME) ?: "unknown"
-                val currentEndUs = trackEndUs[mime] ?: Long.MIN_VALUE
-                if (sampleTimeUs > currentEndUs) trackEndUs[mime] = sampleTimeUs
+                if (trackIndex < 0 || sampleTimeUs < 0L) break
+                if (trackIndex < lastSampleUs.size) {
+                    lastSampleUs[trackIndex] = maxOf(lastSampleUs[trackIndex], sampleTimeUs)
+                }
                 if (!extractor.advance()) break
             }
 
-            val maxTrackEndMs = trackEndUs.values.maxOrNull()?.div(1_000L) ?: 0L
-            if (maxTrackEndMs > maxDurationMs) {
-                throw OutputValidationException(
-                    "A media track ends at ${maxTrackEndMs} ms, beyond the ${maxDurationMs} ms hard limit",
-                )
+            val trackEndMs = linkedMapOf<String, Long>()
+            trackInfos.forEach { info ->
+                val observedUs = lastSampleUs[info.index]
+                if (observedUs < 0L) {
+                    throw OutputValidationException("Track ${info.mime} contains no readable samples")
+                }
+                val trackDurationUs = maxOf(observedUs, info.declaredDurationUs)
+                val trackDurationMs = trackDurationUs / 1_000L +
+                    if (trackDurationUs % 1_000L == 0L) 0L else 1L
+                if (trackDurationMs > maxDurationMs) {
+                    throw OutputValidationException(
+                        "${info.mime} track ${info.index} ends at ${trackDurationMs} ms, " +
+                            "beyond the ${maxDurationMs} ms hard limit",
+                    )
+                }
+                trackEndMs["${info.mime}#${info.index}"] = trackDurationMs
             }
+
             return OutputValidationReport(
                 containerDurationMs = containerDurationMs,
-                trackEndMs = trackEndUs.mapValues { (_, value) -> value / 1_000L },
+                trackEndMs = trackEndMs,
                 sizeBytes = file.length(),
             )
         } catch (error: OutputValidationException) {
@@ -85,4 +107,10 @@ object OutputBoundsValidator {
             retriever.release()
         }
     }
+
+    private data class TrackInfo(
+        val index: Int,
+        val mime: String,
+        val declaredDurationUs: Long,
+    )
 }

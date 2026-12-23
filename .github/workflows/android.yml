@@ -1,4 +1,4 @@
-name: Android half milestone checks
+name: Android V1 checks
 
 # Manual-only so a push cannot start metered CI unexpectedly.
 on:
@@ -8,12 +8,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: android-half-milestone-${{ github.ref }}
+  group: android-v1-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
   verify:
-    name: Build and verify the half milestone
+    name: Build and verify V1
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
@@ -106,6 +106,38 @@ jobs:
           echo "### :app:assembleDebug" >> "$GITHUB_STEP_SUMMARY"
           echo "Debug APK assembly completed successfully." >> "$GITHUB_STEP_SUMMARY"
 
+      - name: Verify debug APK signature and manifest metadata
+        shell: bash
+        run: |
+          set -euo pipefail
+          APK_PATH="app/build/outputs/apk/debug/app-debug.apk"
+          BUILD_TOOLS="$ANDROID_SDK_ROOT/build-tools/36.0.0"
+          APKSIGNER="$BUILD_TOOLS/apksigner"
+          AAPT2="$BUILD_TOOLS/aapt2"
+          test -f "$APK_PATH"
+          test -x "$APKSIGNER"
+          test -x "$AAPT2"
+          echo "### apksigner verify --verbose --print-certs"
+          "$APKSIGNER" verify --verbose --print-certs "$APK_PATH" | tee "$RUNNER_TEMP/apksigner-verify.log"
+          echo "### aapt2 dump badging (selected metadata)"
+          BADGING_LOG="$RUNNER_TEMP/aapt2-badging.log"
+          "$AAPT2" dump badging "$APK_PATH" | tee "$BADGING_LOG"
+          {
+            echo "### APK package / SDK / native-code / debug metadata"
+            for pattern in '^package:' '^sdkVersion:' '^targetSdkVersion:' '^native-code:' 'application-debuggable' 'testOnly'; do
+              if ! grep -E "$pattern" "$BADGING_LOG"; then
+                case "$pattern" in
+                  '^package:') echo "package: <not present>" ;;
+                  '^sdkVersion:') echo "sdkVersion: <not present>" ;;
+                  '^targetSdkVersion:') echo "targetSdkVersion: <not present>" ;;
+                  '^native-code:') echo "native-code: <not present>" ;;
+                  'application-debuggable') echo "application-debuggable: false (not present)" ;;
+                  'testOnly') echo "testOnly: false (not present)" ;;
+                esac
+              fi
+            done
+          } | tee -a "$GITHUB_STEP_SUMMARY"
+
       - name: Run Android lint
         id: lint
         continue-on-error: true
@@ -124,7 +156,7 @@ jobs:
           if [[ ! -f "$LINT_XML" ]]; then
             echo "### Android lint" >> "$GITHUB_STEP_SUMMARY"
             echo "Lint XML was not produced at $LINT_XML." >> "$GITHUB_STEP_SUMMARY"
-            exit 0
+            exit 1
           fi
 
           python3 - "$LINT_XML" "$GITHUB_STEP_SUMMARY" <<'PY'
@@ -179,7 +211,16 @@ jobs:
                       summary.write(f'- **{severity}** `{file_name}:{line}:{column}` `{issue_id}` — {message}\n')
               else:
                   summary.write('No Error/Fatal issues found in lint XML.\n')
+          if errors:
+              raise SystemExit(1)
           PY
+
+      - name: Fail if the lint task failed
+        if: steps.lint.outcome == 'failure'
+        shell: bash
+        run: |
+          echo "The Android lint task failed; see the lint log and Error/Fatal summary." >&2
+          exit 1
 
       - name: Upload build diagnostics
         if: always()
@@ -191,6 +232,8 @@ jobs:
             ${{ runner.temp }}/android-sdk-install.log
             ${{ runner.temp }}/core-test.log
             ${{ runner.temp }}/assemble-debug.log
+            ${{ runner.temp }}/apksigner-verify.log
+            ${{ runner.temp }}/aapt2-badging.log
             ${{ runner.temp }}/lint-debug.log
           if-no-files-found: warn
           retention-days: 3

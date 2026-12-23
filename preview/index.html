@@ -14,7 +14,7 @@
         <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
         <span><strong>Video Splitter</strong><small>proposed direction · name open</small></span>
       </a>
-      <span class="simulated-pill"><span class="pulse-dot"></span> simulated processing</span>
+      <div class="topbar-actions"><button class="top-action" id="settings-open" data-action="settings">Settings</button><span class="simulated-pill"><span class="pulse-dot"></span> simulated processing</span></div>
     </header>
 
     <section class="prototype-banner" aria-label="Prototype notice">
@@ -63,6 +63,17 @@
             <div><p class="eyebrow">Recent output · illustrative</p><strong>Weekend walk · 3 parts</strong><span>Last opened today · nothing is stored by this preview</span></div>
             <span class="tag neutral">Demo only</span>
           </div>
+        </article>
+
+        <article class="card panel hidden" id="settings-panel">
+          <div class="panel-heading"><div><p class="eyebrow">Minimal settings</p><h2>Make the defaults yours</h2><p class="subhead">These controls are simulated preferences only. The Android app stores settings locally with lightweight DataStore.</p></div><span class="step-count">On device</span></div>
+          <div class="settings-grid">
+            <label>Default mode<select id="settings-mode"><option value="fast">Fast copy</option><option value="exact">Exact re-encode</option></select></label>
+            <label>Default duration<select id="settings-duration"><option value="15">15 seconds</option><option value="30" selected>30 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option></select></label>
+          </div>
+          <div class="pledge"><strong>Offline privacy pledge</strong><span>No INTERNET permission, no upload, no account, no ads and no watermark. Source media stays read-only.</span><label class="check-row"><input id="settings-privacy" type="checkbox"> I understand this preview is local-first.</label></div>
+          <div class="notice-card"><strong>Open-source notices</strong><span>AndroidX, Compose and Media3 are Apache-2.0 dependencies with their own notices. The preview copies no GPL code.</span></div>
+          <div class="button-row"><button class="secondary" data-action="home">← Back home</button></div>
         </article>
 
         <article class="card panel hidden" id="choose-panel">
@@ -130,6 +141,7 @@
         <article class="card panel hidden" id="export-panel">
           <div class="panel-heading"><div><p class="eyebrow">Step 5 · simulated only</p><h2 id="export-title">Export stays visible</h2><p class="subhead" id="export-subhead">Temporary work would remain private until each part passes validation.</p></div><span class="step-count" id="export-mode">Fast</span></div>
           <div class="export-state" id="export-state"><div class="spinner" aria-hidden="true"></div><div><strong id="export-detail-title">Preparing private temporary files…</strong><span id="export-detail">No video is being encoded in this page.</span></div></div>
+          <div class="notification-card"><span class="notification-icon">▶</span><div><strong>Video Splitter · simulated foreground notification</strong><span id="notification-copy">Part 1 of 4 · cancel is available while work is running.</span></div><button class="notification-cancel" id="notification-cancel">Cancel</button></div>
           <div class="progress-track"><div class="progress-bar" id="progress-bar"></div></div><div class="progress-label"><span id="progress-part">Part 1 of 4</span><span id="progress-percent">0%</span></div>
           <div class="queue" id="export-queue" aria-live="polite"></div>
           <div class="integrity-list"><div><span class="check-dot pending" id="check-bound"></span><span><strong>Hard maximum</strong><small>Video and audio end would be checked.</small></span></div><div><span class="check-dot pending" id="check-source"></span><span><strong>Source untouched</strong><small>Input is opened read-only.</small></span></div><div><span class="check-dot pending" id="check-gallery"></span><span><strong>Gallery publication</strong><small>Only a complete valid file would become visible.</small></span></div></div>
@@ -139,6 +151,7 @@
         <article class="card panel hidden" id="results-panel">
           <div class="panel-heading"><div><p class="eyebrow">Step 6 · handoff</p><h2 id="results-title">Ready to share</h2><p class="subhead" id="results-copy">Only validated demo outputs appear here. The prototype created no files.</p></div><span class="step-count success-label">Validated demo</span></div>
           <div class="result-banner" id="result-banner"><span class="result-icon">✓</span><div><strong>Nothing reaches the gallery early.</strong><span>In the Android app, a validated output would be published privately and then made visible.</span></div></div>
+          <div class="quick-preview hidden" id="quick-preview"><div><p class="eyebrow">Quick playback · simulated</p><strong id="preview-name">part01of04.mp4</strong><span>In the Android app this opens a local content URI in an in-app player.</span></div><button class="text-button" id="close-preview">Close</button></div>
           <div class="result-list" id="result-list"></div>
           <div class="share-actions"><button class="primary" id="share-next">Share next <span>→</span></button><button class="secondary" id="share-all">Share all <span>↗</span></button></div>
           <div class="success-box"><strong>Ordered sharing is intentional.</strong><span>Share next hands off one validated file at a time. A failed or over-limit part never gets silently included.</span></div>
@@ -158,7 +171,7 @@
     </section>
 
     <div class="toast" id="toast" role="status" aria-live="polite"></div>
-    <footer>Design checkpoint · processing is simulated · no Android implementation or deployment is part of this prototype</footer>
+    <footer>Design checkpoint · browser processing is simulated · Android performs the real offline export flow</footer>
   </main>
   <script src="app.js"></script>
 </body>

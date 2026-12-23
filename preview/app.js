@@ -28,9 +28,15 @@
     const number = Number(value);
     return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback;
   };
+  const reducedMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches === true;
+
+  function scrollToTop() {
+    window.scrollTo({ top: 0, behavior: reducedMotion ? 'auto' : 'smooth' });
+  }
 
   function setStep(step) {
     state.step = step;
+    $('#settings-panel').classList.add('hidden');
     ['home', 'choose', 'edit', 'review', 'export', 'results'].forEach((name, index) => {
       $(`#${name}-panel`).classList.toggle('hidden', index + 1 !== step);
     });
@@ -40,7 +46,16 @@
       button.classList.toggle('complete', target < step);
       button.setAttribute('aria-current', target === step ? 'step' : 'false');
     });
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    scrollToTop();
+  }
+
+  function showSettings() {
+    ['home', 'choose', 'edit', 'review', 'export', 'results'].forEach((name) => $(`#${name}-panel`).classList.add('hidden'));
+    $('#settings-panel').classList.remove('hidden');
+    $('#settings-mode').value = localStorage.getItem('video-splitter-mode') || 'fast';
+    $('#settings-duration').value = localStorage.getItem('video-splitter-duration') || '30';
+    $('#settings-privacy').checked = localStorage.getItem('video-splitter-privacy') === 'true';
+    scrollToTop();
   }
 
   function readInputs() {
@@ -156,6 +171,8 @@
   function updateExportCopy(title, detail) {
     $('#export-detail-title').textContent = title;
     $('#export-detail').textContent = detail;
+    const part = state.parts.length ? Math.min(state.parts.length, Math.max(1, Math.ceil((state.progress / 100) * state.parts.length))) : 1;
+    $('#notification-copy').textContent = `${title} · Part ${part} of ${Math.max(1, state.parts.length)} · ${detail}`;
   }
 
   function finishExport() {
@@ -170,6 +187,7 @@
     $('#progress-part').textContent = `${state.parts.length} of ${state.parts.length} parts`;
     updateExportCopy('Validation complete', 'Every simulated part passed. In Android, only then would gallery publication begin.');
     $('#cancel-export').classList.add('hidden');
+    $('#notification-cancel').classList.add('hidden');
     $('#view-results').classList.remove('hidden');
     $('#retry-export').classList.add('hidden');
   }
@@ -184,6 +202,7 @@
     $('#progress-percent').textContent = '0%';
     $('#progress-part').textContent = `Part 1 of ${state.parts.length}`;
     $('#cancel-export').classList.remove('hidden');
+    $('#notification-cancel').classList.remove('hidden');
     $('#view-results').classList.add('hidden');
     $('#retry-export').classList.add('hidden');
     updateExportCopy('Preparing private temporary files…', 'No video is being encoded in this page.');
@@ -214,6 +233,7 @@
         state.statuses = state.statuses.map((status, index) => index === 1 ? 'failed' : index === 0 ? 'validated' : 'queued');
         updateExportCopy('Part 02 needs a retry', 'The simulated validator rejected this candidate. Earlier validated work stays available; nothing failed was published.');
         $('#cancel-export').classList.add('hidden');
+        $('#notification-cancel').classList.add('hidden');
         $('#view-results').classList.remove('hidden');
         $('#retry-export').classList.remove('hidden');
         renderQueue();
@@ -232,6 +252,7 @@
     state.failedIndex = null;
     renderQueue();
     $('#cancel-export').classList.add('hidden');
+    $('#notification-cancel').classList.add('hidden');
     $('#view-results').classList.remove('hidden');
     $('#retry-export').classList.add('hidden');
     updateExportCopy('Export canceled safely', 'Temporary work would be cleaned up. Any validated parts remain available; unfinished parts are not published.');
@@ -245,6 +266,7 @@
     state.statuses[retryIndex] = 'processing';
     setStep(5);
     $('#cancel-export').classList.add('hidden');
+    $('#notification-cancel').classList.remove('hidden');
     $('#view-results').classList.add('hidden');
     $('#retry-export').classList.add('hidden');
     updateExportCopy('Retrying Part 02…', 'Only the failed part is being retried in this simulation.');
@@ -279,12 +301,22 @@
       const failed = status === 'failed';
       const filename = state.plan === 'trim' ? 'trimmed_highlight.mp4' : `part${String(part.index).padStart(2, '0')}of${String(state.parts.length).padStart(2, '0')}.mp4`;
       const tag = valid ? (state.shared.has(index) ? 'shared in demo' : 'validated') : failed ? 'retry needed' : status === 'canceled' ? 'not written' : 'not reached';
-      return `<div class="result-row ${valid ? 'valid' : failed ? 'failed' : ''}"><span class="part-number">${String(part.index).padStart(2, '0')}</span><div><strong>${filename}</strong><small>${formatTime(part.start)} → ${formatTime(part.end)} · ${state.mode === 'fast' ? 'copy path' : 're-encode path'}</small></div><span class="tag ${valid ? 'success' : failed ? 'danger' : 'neutral'}">${tag}</span>${valid ? `<button class="row-share" data-share="${index}">Share</button>` : ''}</div>`;
+      return `<div class="result-row ${valid ? 'valid' : failed ? 'failed' : ''}"><span class="part-number">${String(part.index).padStart(2, '0')}</span><div><strong>${filename}</strong><small>${formatTime(part.start)} → ${formatTime(part.end)} · ${state.mode === 'fast' ? 'copy path' : 're-encode path'}</small></div><span class="tag ${valid ? 'success' : failed ? 'danger' : 'neutral'}">${tag}</span>${valid ? `<button class="row-preview" data-preview="${index}">Preview</button><button class="row-share" data-share="${index}">Share</button>` : ''}</div>`;
     }).join('');
     $('#retry-result').classList.toggle('hidden', !partial);
     $('#share-next').disabled = validated === 0;
     $('#share-all').disabled = validated === 0;
     $$('.row-share').forEach((button) => button.addEventListener('click', () => shareOne(Number(button.dataset.share))));
+    $$('.row-preview').forEach((button) => button.addEventListener('click', () => previewOne(Number(button.dataset.preview))));
+  }
+
+  function previewOne(index) {
+    const part = state.parts[index];
+    if (!part || state.statuses[index] !== 'validated') return;
+    const filename = state.plan === 'trim' ? 'trimmed_highlight.mp4' : `part${String(part.index).padStart(2, '0')}of${String(state.parts.length).padStart(2, '0')}.mp4`;
+    $('#preview-name').textContent = filename;
+    $('#quick-preview').classList.remove('hidden');
+    showToast('Quick playback is simulated; no media file is opened in this browser preview.');
   }
 
   function shareOne(index) {
@@ -320,6 +352,8 @@
     state.plan = 'split';
     state.failedIndex = null;
     state.canceled = false;
+    state.shared = new Set();
+    $('#quick-preview').classList.add('hidden');
     setStep(1);
   }
 
@@ -345,12 +379,17 @@
   }));
   ['duration', 'maximum', 'keyframe-spacing', 'trim-start', 'trim-end'].forEach((id) => $(`#${id}`).addEventListener('input', makeParts));
   $('#scenario').addEventListener('change', (event) => { state.scenario = event.target.value; });
-  $('#cancel-export').addEventListener('click', cancelExport);
+  $('#settings-mode').addEventListener('change', (event) => { localStorage.setItem('video-splitter-mode', event.target.value); });
+  $('#settings-duration').addEventListener('change', (event) => { localStorage.setItem('video-splitter-duration', event.target.value); });
+  $('#settings-privacy').addEventListener('change', (event) => { localStorage.setItem('video-splitter-privacy', String(event.target.checked)); });
+  $('#settings-open').addEventListener('click', showSettings);
+  $('#notification-cancel').addEventListener('click', cancelExport);
   $('#view-results').addEventListener('click', () => { renderResults(); setStep(6); });
   $('#retry-export').addEventListener('click', retryFailed);
   $('#retry-result').addEventListener('click', retryFailed);
   $('#share-next').addEventListener('click', shareNext);
   $('#share-all').addEventListener('click', shareAll);
+  $('#close-preview').addEventListener('click', () => $('#quick-preview').classList.add('hidden'));
   $$('.step').forEach((button) => button.addEventListener('click', () => {
     const target = Number(button.dataset.step);
     if (target === 1 || target < state.step || target === state.step) setStep(target);

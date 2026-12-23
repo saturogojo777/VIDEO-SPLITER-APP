@@ -71,6 +71,9 @@ object MediaProbe {
                     format.getString(MediaFormat.KEY_MIME)?.let(trackMimes::add)
                 }
             }
+            if (trackMimes.none { MimeTypes.isVideo(it) }) {
+                throw MediaProbeException("The selected file has no readable video track")
+            }
 
             return VideoMetadata(
                 uri = uri,
