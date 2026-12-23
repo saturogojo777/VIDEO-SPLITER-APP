@@ -108,3 +108,14 @@ At the pinned Media3 commit, the source review found:
 Searched file names and full text (video, splitter, trim, ffmpeg, Media3, transcode, keyframe and related terms) and listed the root folders. **No video-splitter research or planning was found.** The only related material is a general Android knowledge library (licenses, UI patterns, performance, storage, VLC and NewPipe guides), which was not read.
 
 Limits: the broad `video` search was not paged past 100 results, not every folder was listed, and long documents were only partly visible.
+
+## Phase 1 gap-closure supplement (2026-12-22)
+
+| Source | Access / evidence status | Used for |
+|---|---|---|
+| [WhatsApp Help Center — How to create and share a status](https://faq.whatsapp.com/643144237275579/?cms_platform=android&locale=en_US) | Official-domain search excerpt; direct fetch returned 403 | Current general Status composer limit: videos up to 90 seconds; 3GP/MPEG-4 |
+| [WhatsApp Help Center — Can't create or share status](https://faq.whatsapp.com/896930805262380) | Official-domain search excerpt; direct fetch returned 403 | Confirms 90-second maximum and first-90-seconds behavior for longer attempts |
+| [WhatsApp Help Center — How to integrate status with third-party apps](https://faq.whatsapp.com/669870872481343/?cms_platform=android) | Official-domain search excerpt; direct fetch returned 403 | Separate third-party Share to Status API constraint: video up to 60 seconds |
+| [EVIDENCE_07_RESEARCH_GAPS_AND_SOURCE_SCREEN_MATRIX.md](EVIDENCE_07_RESEARCH_GAPS_AND_SOURCE_SCREEN_MATRIX.md) | Local supplement; source/listing matrix | Screen-by-screen competitor/open-source comparison, unobserved behavior register and prototype decisions |
+
+The 90-second general Status composer limit and 60-second third-party API limit are recorded as separate surfaces; custom duration remains a product requirement regardless of either limit.

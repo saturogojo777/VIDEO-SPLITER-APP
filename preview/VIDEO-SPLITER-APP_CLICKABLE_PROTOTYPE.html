@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Clickable design prototype for an offline-first video splitter. Processing is simulated.">
+  <title>Video Splitter · clickable prototype</title>
+  <style>
+:root {
+  --ink: #172233;
+  --muted: #68778b;
+  --line: #dce4ef;
+  --surface: #ffffff;
+  --canvas: #f4f7fb;
+  --blue: #3d5ed4;
+  --blue-deep: #263e9f;
+  --blue-soft: #edf1ff;
+  --green: #1c8a67;
+  --green-soft: #e5f6ef;
+  --amber: #a86617;
+  --amber-soft: #fff4df;
+  --red: #b5474f;
+  --red-soft: #fff0f0;
+  --shadow: 0 18px 50px rgba(32, 52, 84, 0.07);
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  color: var(--ink);
+  background: var(--canvas);
+}
+
+* { box-sizing: border-box; }
+body { margin: 0; min-width: 320px; background: radial-gradient(circle at 92% -10%, #e5ebff 0, transparent 34rem), var(--canvas); }
+button, input, select { font: inherit; }
+button { cursor: pointer; }
+button:disabled { cursor: not-allowed; opacity: .45; }
+.page-shell { width: min(1180px, calc(100% - 40px)); margin: 0 auto; padding: 28px 0 34px; }
+.topbar { display: flex; justify-content: space-between; align-items: center; gap: 18px; margin-bottom: 22px; }
+.brand { display: inline-flex; align-items: center; gap: 11px; color: var(--ink); text-decoration: none; }
+.brand > span:last-child { display: grid; gap: 2px; }
+.brand strong { letter-spacing: -.02em; font-size: 1rem; }
+.brand small { color: var(--muted); font-size: .68rem; letter-spacing: .04em; text-transform: uppercase; }
+.brand-mark { display: flex; align-items: end; gap: 3px; width: 29px; height: 30px; padding: 5px; border-radius: 10px; background: var(--ink); transform: rotate(-8deg); }
+.brand-mark span { display: block; width: 4px; border-radius: 3px; background: #fff; }.brand-mark span:nth-child(1) { height: 10px; }.brand-mark span:nth-child(2) { height: 17px; background: #8fa4ff; }.brand-mark span:nth-child(3) { height: 13px; background: #ffcb75; }
+.simulated-pill, .step-count, .tag, .lock-badge { border-radius: 999px; padding: 6px 10px; font-size: .7rem; font-weight: 800; white-space: nowrap; }
+.simulated-pill { display: inline-flex; align-items: center; gap: 7px; color: var(--amber); background: var(--amber-soft); }.pulse-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--amber); box-shadow: 0 0 0 4px rgba(168,102,23,.12); }
+.prototype-banner { display: flex; gap: 12px; align-items: flex-start; padding: 13px 15px; margin-bottom: 22px; border: 1px solid #cfd9fb; border-radius: 14px; background: var(--blue-soft); color: #3a4b7e; }.prototype-banner strong, .prototype-banner span { display: block; }.prototype-banner strong { color: var(--blue-deep); font-size: .83rem; }.prototype-banner span { margin-top: 3px; font-size: .78rem; line-height: 1.45; }.banner-icon { display: grid; place-items: center; flex: 0 0 auto; width: 25px; height: 25px; border-radius: 8px; background: #dce4ff; color: var(--blue); font-size: 1.15rem; }
+.stepper { display: flex; align-items: center; gap: 8px; margin-bottom: 19px; overflow-x: auto; padding-bottom: 2px; }.stepper i { width: 22px; height: 1px; background: #cbd5e3; flex: 0 0 auto; }.step { display: inline-flex; align-items: center; gap: 6px; padding: 4px 0; border: 0; color: #94a2b4; background: transparent; font-size: .75rem; font-weight: 750; white-space: nowrap; }.step b { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 50%; background: #e6ebf3; color: #8190a2; font-size: .65rem; }.step.active { color: var(--blue); }.step.active b { background: var(--blue); color: #fff; }.step.complete { color: var(--green); }.step.complete b { background: var(--green-soft); color: var(--green); }
+.layout { display: grid; grid-template-columns: minmax(0, 1.62fr) minmax(280px, .78fr); gap: 18px; align-items: start; }.main-column { display: grid; gap: 18px; min-width: 0; }.card { border: 1px solid var(--line); border-radius: 20px; background: var(--surface); box-shadow: var(--shadow); }.panel { padding: 26px; }.panel-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 23px; }.panel-heading h2, .explainer h2 { margin: 0; letter-spacing: -.035em; font-size: 1.45rem; }.subhead { max-width: 590px; margin: 6px 0 0; color: var(--muted); font-size: .82rem; line-height: 1.5; }.eyebrow { margin: 0 0 8px; color: var(--blue); text-transform: uppercase; letter-spacing: .13em; font-size: .65rem; font-weight: 850; }.step-count { color: var(--muted); background: #eff2f6; }.success-label { color: var(--green); background: var(--green-soft); }
+.home-intro { display: grid; grid-template-columns: minmax(0, 1fr) 275px; align-items: center; gap: 20px; min-height: 295px; }.home-intro h1 { max-width: 540px; margin: 0; font-size: clamp(2.45rem, 6vw, 4.6rem); letter-spacing: -.07em; line-height: .95; }.lede { max-width: 520px; color: var(--muted); font-size: 1rem; line-height: 1.6; margin: 18px 0 22px; }.home-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 13px; }.hero-orbit { position: relative; height: 235px; overflow: hidden; border-radius: 18px; background: linear-gradient(145deg, #202d53, #3d5ed4 67%, #8ca0ff); }.orbit { position: absolute; border: 1px solid rgba(255,255,255,.24); border-radius: 50%; }.orbit-one { inset: 25px -60px -50px 6px; transform: rotate(-16deg); }.orbit-two { inset: 58px 22px -105px -80px; transform: rotate(32deg); }.orbit-dot { position: absolute; width: 9px; height: 9px; border-radius: 50%; background: #ffcf80; box-shadow: 0 0 0 7px rgba(255,207,128,.16); }.dot-one { top: 33px; right: 34px; }.dot-two { bottom: 38px; left: 42px; background: #a9ffe1; box-shadow: 0 0 0 7px rgba(169,255,225,.14); }.hero-card { position: absolute; left: 25px; right: 22px; bottom: 29px; display: grid; gap: 6px; padding: 17px; border: 1px solid rgba(255,255,255,.23); border-radius: 15px; background: rgba(255,255,255,.14); color: #fff; backdrop-filter: blur(10px); transform: rotate(-3deg); }.hero-card-top, .hero-card-bottom { color: #dbe3ff; font-size: .63rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; }.hero-card strong { font-size: 1.05rem; letter-spacing: -.02em; }.hero-card-bottom { color: #bff1df; letter-spacing: .03em; text-transform: none; }
+.promise-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; padding-top: 22px; border-top: 1px solid var(--line); }.promise { display: grid; grid-template-columns: auto 1fr; column-gap: 9px; row-gap: 2px; align-items: center; }.promise-icon { display: grid; place-items: center; grid-row: span 2; width: 31px; height: 31px; border-radius: 10px; font-weight: 850; }.promise-icon.blue { color: var(--blue); background: var(--blue-soft); }.promise-icon.green { color: var(--green); background: var(--green-soft); }.promise-icon.amber { color: var(--amber); background: var(--amber-soft); }.promise strong { font-size: .8rem; }.promise > span:last-child { color: var(--muted); font-size: .7rem; line-height: 1.35; }.home-lower { display: flex; justify-content: space-between; align-items: center; gap: 15px; padding: 14px 0 0; margin-top: 20px; border-top: 1px solid var(--line); }.home-lower strong, .home-lower span { display: block; }.home-lower strong { font-size: .84rem; }.home-lower span:not(.tag) { color: var(--muted); font-size: .74rem; margin-top: 3px; }
+.drop-zone { position: relative; display: flex; align-items: center; gap: 12px; min-height: 94px; padding: 16px; border: 1.5px dashed #a4b8e7; border-radius: 14px; background: #f8faff; color: var(--blue-deep); }.drop-zone:hover { background: var(--blue-soft); }.drop-zone input { position: absolute; width: 1px; height: 1px; opacity: 0; }.drop-zone > span:nth-child(2) { flex: 1; }.drop-zone strong, .drop-zone small { display: block; }.drop-zone small { color: var(--muted); margin-top: 2px; font-size: .74rem; }.drop-link { color: var(--blue); font-size: .78rem; font-weight: 800; }.drop-icon { display: grid; place-items: center; flex: 0 0 auto; width: 41px; height: 41px; border-radius: 12px; background: #e4eaff; color: var(--blue); font-size: 1.55rem; }.file-summary { display: flex; align-items: center; gap: 11px; margin: 14px 0 20px; padding: 12px; border: 1px solid var(--line); border-radius: 13px; }.file-summary > div:nth-child(2) { min-width: 0; flex: 1; }.file-summary strong, .file-summary span:not(.tag) { display: block; }.file-summary strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .84rem; }.file-summary span:not(.tag) { color: var(--muted); font-size: .76rem; margin-top: 2px; }.file-icon { display: grid; place-items: center; width: 43px; height: 43px; border-radius: 11px; background: #e9effa; color: var(--blue); font-size: .68rem; font-weight: 850; }.tag { display: inline-block; }.tag.success { color: var(--green); background: var(--green-soft); }.tag.neutral { color: var(--muted); background: #eef2f6; }.tag.danger { color: var(--red); background: var(--red-soft); }
+.field-grid, .control-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }label { display: grid; gap: 6px; color: var(--ink); font-size: .8rem; font-weight: 800; }input, select { width: 100%; border: 1px solid #cbd6e3; border-radius: 10px; padding: 10px 11px; color: var(--ink); background: #fff; }input:focus, select:focus, button:focus-visible { border-color: var(--blue); outline: 3px solid rgba(61,94,212,.18); outline-offset: 2px; }label small, .micro-note, .range-readout { color: var(--muted); font-size: .72rem; font-weight: 500; }.input-with-unit { display: flex; align-items: center; overflow: hidden; border: 1px solid #cbd6e3; border-radius: 10px; }.input-with-unit input { border: 0; border-radius: 0; }.input-with-unit span { padding-right: 11px; color: var(--muted); font-size: .78rem; white-space: nowrap; }.micro-note { display: flex; gap: 8px; align-items: flex-start; padding: 11px 12px; border-radius: 11px; background: #f5f7fb; line-height: 1.4; }.micro-note > span:first-child { display: grid; place-items: center; width: 17px; height: 17px; flex: 0 0 auto; border-radius: 50%; color: var(--blue); background: var(--blue-soft); font-size: .68rem; font-weight: 800; }.micro-note strong { color: var(--ink); }
+button.primary, button.secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 42px; padding: 10px 15px; border: 1px solid transparent; border-radius: 10px; font-size: .8rem; font-weight: 800; }.primary { color: #fff; background: var(--blue); }.primary:hover { background: var(--blue-deep); }.secondary { color: var(--ink); background: #fff; border-color: #cbd6e3 !important; }.secondary:hover { background: #f6f8fb; }.text-button { padding: 7px 0; border: 0; color: var(--blue); background: transparent; font-size: .78rem; font-weight: 800; }.text-button:hover { color: var(--blue-deep); }.button-row, .export-actions, .share-actions { display: flex; justify-content: flex-end; align-items: center; flex-wrap: wrap; gap: 10px; margin-top: 21px; }.share-actions { justify-content: flex-start; margin-top: 18px; }.share-actions .primary, .share-actions .secondary { flex: 1; }
+.segmented { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }.segment { display: grid; grid-template-columns: auto 1fr; column-gap: 9px; align-items: center; text-align: left; padding: 12px 13px; border: 1px solid var(--line); border-radius: 12px; color: var(--muted); background: #fff; }.segment > span:first-child { grid-row: span 2; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 9px; color: var(--blue); background: var(--blue-soft); }.segment strong { color: var(--ink); font-size: .82rem; }.segment small { color: var(--muted); font-size: .7rem; }.segment.selected { border-color: var(--blue); background: #f8f9ff; box-shadow: inset 0 0 0 1px rgba(61,94,212,.12); }.mode-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 11px; margin-bottom: 18px; }.mode-card { display: grid; gap: 5px; padding: 14px; text-align: left; border: 1px solid var(--line); border-radius: 13px; color: var(--muted); background: #fff; }.mode-card:hover, .mode-card.selected { border-color: var(--blue); background: #f8f9ff; }.mode-card strong { color: var(--ink); font-size: .82rem; }.mode-card > span:last-child { font-size: .73rem; line-height: 1.4; }.mode-title { display: flex; align-items: center; gap: 7px; color: var(--ink); font-size: .82rem; font-weight: 850; }.radio { width: 13px; height: 13px; border: 2px solid #aab7c9; border-radius: 50%; }.mode-card.selected .radio { border-color: var(--blue); background: var(--blue); box-shadow: inset 0 0 0 3px #fff; }.label-like { display: block; margin-bottom: 8px; font-size: .8rem; font-weight: 800; }.chip-row { display: flex; flex-wrap: wrap; gap: 7px; }.chip { padding: 9px 11px; border: 1px solid #cbd6e3; border-radius: 9px; color: var(--ink); background: #fff; font-size: .75rem; font-weight: 750; }.chip:hover { border-color: var(--blue); color: var(--blue); }.trim-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 18px; }.trim-controls label { position: relative; }.trim-controls input { accent-color: var(--blue); padding: 0; border: 0; }.range-readout { margin-top: -2px; font-weight: 800; color: var(--blue); }.boundary-preview { padding: 14px 15px; border: 1px solid var(--line); border-radius: 13px; background: #fbfcfe; }.preview-label { display: flex; justify-content: space-between; gap: 12px; margin-bottom: 13px; font-size: .75rem; font-weight: 800; }.preview-label span:last-child { color: var(--muted); font-weight: 500; text-align: right; }.timeline-large { position: relative; height: 45px; }.timeline-base { position: absolute; top: 18px; left: 0; right: 0; height: 7px; border-radius: 6px; background: #dfe7f2; }.target-marker, .safe-marker { position: absolute; top: 8px; width: 2px; height: 26px; }.target-marker { border-left: 2px dashed #eaa143; }.safe-marker { background: var(--blue); }.marker-a { left: 34%; }.safe-a { left: 31%; }.marker-b { left: 67%; }.safe-b { left: 64%; }.timeline-start, .timeline-end { position: absolute; top: 33px; color: var(--muted); font-size: .64rem; }.timeline-end { right: 0; }.warning { display: none; margin-top: 15px; padding: 11px 12px; border: 1px solid #f0d69e; border-radius: 11px; color: var(--amber); background: var(--amber-soft); font-size: .76rem; line-height: 1.45; }.warning.visible { display: block; }
+.review-summary { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 9px; margin-bottom: 15px; }.review-summary > div { display: grid; gap: 3px; padding: 12px; border-radius: 12px; background: #f6f8fb; }.summary-label { color: var(--muted); font-size: .64rem; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; }.review-summary strong { font-size: .8rem; }.review-summary span:last-child { color: var(--muted); font-size: .68rem; line-height: 1.35; }.parts, .queue, .result-list { display: grid; gap: 8px; }.part-row, .queue-row, .result-row { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 10px; padding: 11px 12px; border: 1px solid var(--line); border-radius: 11px; }.part-number { display: grid; place-items: center; width: 29px; height: 29px; border-radius: 8px; color: var(--blue); background: var(--blue-soft); font-size: .69rem; font-weight: 850; }.part-row strong, .part-row small, .queue-row strong, .queue-row small, .result-row strong, .result-row small { display: block; }.part-row strong, .queue-row strong, .result-row strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: .78rem; }.part-row small, .queue-row small, .result-row small { margin-top: 3px; color: var(--muted); font-size: .69rem; }.part-time { color: var(--muted); font-size: .72rem; text-align: right; white-space: nowrap; }.scenario-box { display: flex; justify-content: space-between; align-items: center; gap: 13px; margin-top: 15px; padding: 13px; border: 1px solid #d8e1ef; border-radius: 12px; background: #f7f9fc; }.scenario-box strong, .scenario-box span { display: block; }.scenario-box strong { font-size: .78rem; }.scenario-box span { max-width: 470px; margin-top: 3px; color: var(--muted); font-size: .7rem; line-height: 1.35; }.scenario-select { min-width: 195px; }.scenario-select select { padding: 9px; font-size: .72rem; }
+.export-state { display: flex; align-items: center; gap: 12px; min-height: 70px; padding: 14px 15px; margin-bottom: 18px; border-radius: 13px; background: #f6f8fb; }.export-state strong, .export-state span { display: block; }.export-state strong { font-size: .82rem; }.export-state span { margin-top: 3px; color: var(--muted); font-size: .73rem; line-height: 1.35; }.spinner { width: 29px; height: 29px; flex: 0 0 auto; border: 3px solid #dce5f3; border-top-color: var(--blue); border-radius: 50%; animation: spin .9s linear infinite; }.progress-track { height: 9px; overflow: hidden; border-radius: 9px; background: #e6ecf4; }.progress-bar { width: 0; height: 100%; border-radius: 9px; background: var(--blue); transition: width .18s ease; }.progress-label { display: flex; justify-content: space-between; margin: 7px 0 17px; color: var(--muted); font-size: .7rem; }.queue { margin-bottom: 18px; }.queue-row { grid-template-columns: auto minmax(0, 1fr) auto; }.queue-icon { display: grid; place-items: center; width: 25px; height: 25px; border-radius: 8px; color: var(--muted); background: #eef2f6; font-size: .78rem; font-weight: 900; }.queue-status { color: var(--muted); font-size: .68rem; font-weight: 800; white-space: nowrap; }.queue-row.processing { border-color: #bfcafa; background: #f8f9ff; }.queue-row.processing .queue-icon { color: var(--blue); background: var(--blue-soft); }.queue-row.validated .queue-icon { color: var(--green); background: var(--green-soft); }.queue-row.validated .queue-status { color: var(--green); }.queue-row.failed { border-color: #efc8c9; background: var(--red-soft); }.queue-row.failed .queue-icon, .queue-row.failed .queue-status { color: var(--red); }.queue-row.canceled .queue-icon { color: var(--muted); }.integrity-list { display: grid; gap: 11px; padding-top: 4px; }.integrity-list > div { display: flex; gap: 10px; align-items: flex-start; }.integrity-list strong, .integrity-list small { display: block; }.integrity-list strong { font-size: .77rem; }.integrity-list small { margin-top: 2px; color: var(--muted); font-size: .69rem; }.check-dot { width: 18px; height: 18px; flex: 0 0 auto; border: 2px solid #c4d0de; border-radius: 50%; background: #fff; }.check-dot.done { border-color: var(--green); background: var(--green); }.check-dot.done::after { content: "✓"; display: block; color: #fff; font-size: .68rem; line-height: 14px; text-align: center; }.export-actions { justify-content: flex-start; }.export-actions .primary { margin-left: auto; }
+.result-banner { display: flex; gap: 10px; align-items: flex-start; padding: 13px; border-radius: 12px; color: var(--green); background: var(--green-soft); }.result-banner.partial { color: var(--amber); background: var(--amber-soft); }.result-icon { display: grid; place-items: center; width: 23px; height: 23px; flex: 0 0 auto; border-radius: 7px; color: #fff; background: var(--green); font-size: .72rem; font-weight: 900; }.partial .result-icon { background: var(--amber); }.result-banner strong, .result-banner span:not(.result-icon) { display: block; }.result-banner strong { font-size: .78rem; }.result-banner span:not(.result-icon) { margin-top: 3px; color: inherit; opacity: .86; font-size: .7rem; line-height: 1.4; }.result-list { margin: 17px 0; }.result-row { grid-template-columns: auto minmax(0, 1fr) auto auto; }.result-row.valid { border-color: #cce9dd; }.result-row.failed { border-color: #edc8ca; background: #fffafa; }.result-row .tag { justify-self: end; }.row-share { padding: 6px 8px; border: 1px solid #cbd6e3; border-radius: 8px; color: var(--blue); background: #fff; font-size: .68rem; font-weight: 800; }.row-share:hover { border-color: var(--blue); }.success-box { display: grid; gap: 3px; padding: 13px; margin: 15px 0; border-radius: 11px; color: var(--green); background: var(--green-soft); }.success-box strong { font-size: .78rem; }.success-box span { color: #356f59; font-size: .7rem; line-height: 1.4; }
+.explainer { position: sticky; top: 18px; padding: 22px; }.explainer-heading { display: flex; justify-content: space-between; align-items: start; }.lock-badge { color: var(--green); background: var(--green-soft); font-size: .62rem; text-transform: uppercase; letter-spacing: .05em; }.explainer p:not(.eyebrow) { color: var(--muted); font-size: .8rem; line-height: 1.55; }.legend { display: flex; align-items: center; gap: 8px; margin: 8px 0; color: var(--muted); font-size: .7rem; }.legend-line { width: 24px; border-top: 2px solid; }.fast-line { border-color: var(--blue); }.target-line { border-color: #eaa143; border-top-style: dashed; }.mini-timeline { position: relative; height: 45px; margin: 13px 0 19px; }.timeline-track { position: absolute; top: 20px; left: 0; right: 0; height: 5px; border-radius: 5px; background: #dce5f3; }.target-mark, .safe-mark { position: absolute; top: 11px; width: 2px; height: 23px; }.target-mark { border-left: 2px dashed #eaa143; }.safe-mark { background: var(--blue); }.mark-one { left: 36%; }.safe-one { left: 32%; }.mark-two { left: 72%; }.safe-two { left: 68%; }.callout { padding: 13px 0 0; margin-top: 13px; border-top: 1px solid var(--line); }.callout strong, .callout span { display: block; }.callout strong { font-size: .77rem; }.callout span { margin-top: 3px; color: var(--muted); font-size: .7rem; line-height: 1.45; }.open-note { display: flex; gap: 8px; align-items: flex-start; padding: 11px; margin-top: 17px; border-radius: 11px; color: var(--blue-deep); background: var(--blue-soft); font-size: .7rem; line-height: 1.4; }.open-note > span:first-child { font-size: .9rem; }.open-note strong { display: block; font-size: .72rem; }
+.toast { position: fixed; right: 24px; bottom: 24px; z-index: 10; max-width: 340px; padding: 12px 14px; border: 1px solid #cbd6e3; border-radius: 11px; color: var(--ink); background: #fff; box-shadow: 0 14px 35px rgba(23,34,51,.16); font-size: .75rem; font-weight: 750; opacity: 0; transform: translateY(10px); pointer-events: none; transition: opacity .2s ease, transform .2s ease; }.toast.show { opacity: 1; transform: translateY(0); }.hidden { display: none !important; }.sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }footer { margin-top: 25px; color: var(--muted); text-align: center; font-size: .68rem; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (max-width: 900px) { .layout { grid-template-columns: 1fr; }.explainer { position: static; }.home-intro { grid-template-columns: minmax(0, 1fr) 220px; } }
+@media (max-width: 700px) { .page-shell { width: min(100% - 24px, 680px); padding-top: 18px; }.topbar { align-items: flex-start; }.home-intro { grid-template-columns: 1fr; }.hero-orbit { height: 175px; }.promise-grid, .review-summary { grid-template-columns: 1fr; }.promise { padding-bottom: 9px; }.field-grid, .control-row, .mode-grid, .segmented, .trim-controls { grid-template-columns: 1fr; }.scenario-box { align-items: stretch; flex-direction: column; }.scenario-select { min-width: 0; }.panel { padding: 19px; }.panel-heading { display: block; }.step-count { display: inline-block; margin-top: 10px; }.result-row { grid-template-columns: auto minmax(0, 1fr) auto; }.row-share { grid-column: 2 / -1; justify-self: start; }.result-row .tag { grid-column: 3; grid-row: 1; }.button-row > button, .export-actions > button { flex: 1; }.export-actions .primary { margin-left: 0; } }
+@media (max-width: 470px) { .simulated-pill { font-size: .63rem; }.stepper { gap: 6px; }.step span { display: none; }.stepper i { width: 10px; }.home-intro h1 { font-size: 2.8rem; }.preview-label { display: block; }.preview-label span:last-child { display: block; margin-top: 4px; text-align: left; }.toast { right: 12px; left: 12px; bottom: 12px; max-width: none; } }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; } }
+
+  </style>
+</head>
+<body>
+  <main class="page-shell">
+    <header class="topbar">
+      <a class="brand" href="#" aria-label="Video Splitter prototype home" data-action="home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span><strong>Video Splitter</strong><small>proposed direction · name open</small></span>
+      </a>
+      <span class="simulated-pill"><span class="pulse-dot"></span> simulated processing</span>
+    </header>
+
+    <section class="prototype-banner" aria-label="Prototype notice">
+      <div class="banner-icon" aria-hidden="true">◌</div>
+      <div><strong>Clickable design prototype — no media is processed.</strong><span>This is an original interaction study. A local file name may be shown, but nothing is uploaded, encoded, saved or published.</span></div>
+    </section>
+
+    <nav class="stepper" aria-label="Prototype flow steps">
+      <button class="step active" data-step="1"><b>01</b><span>Home</span></button>
+      <i aria-hidden="true"></i>
+      <button class="step" data-step="2"><b>02</b><span>Choose Video</span></button>
+      <i aria-hidden="true"></i>
+      <button class="step" data-step="3"><b>03</b><span>Split or Trim</span></button>
+      <i aria-hidden="true"></i>
+      <button class="step" data-step="4"><b>04</b><span>Review Parts</span></button>
+      <i aria-hidden="true"></i>
+      <button class="step" data-step="5"><b>05</b><span>Export</span></button>
+      <i aria-hidden="true"></i>
+      <button class="step" data-step="6"><b>06</b><span>Results</span></button>
+    </nav>
+
+    <section class="layout">
+      <div class="main-column">
+        <article class="card panel" id="home-panel">
+          <div class="home-intro">
+            <div>
+              <p class="eyebrow">A calmer way to make shareable parts</p>
+              <h1>Make the next share easy.</h1>
+              <p class="lede">Split one local video into numbered parts, see every boundary before export, and keep successful work when something needs a retry.</p>
+              <div class="home-actions">
+                <button class="primary" data-action="start">Start a new split <span>→</span></button>
+                <button class="text-button" data-action="review-states">Review failure states</button>
+              </div>
+            </div>
+            <div class="hero-orbit" aria-hidden="true">
+              <span class="orbit orbit-one"></span><span class="orbit orbit-two"></span><span class="orbit-dot dot-one"></span><span class="orbit-dot dot-two"></span>
+              <div class="hero-card"><span class="hero-card-top">PART 02</span><strong>00:58 — 01:56</strong><span class="hero-card-bottom">validated · ready to share</span></div>
+            </div>
+          </div>
+          <div class="promise-grid">
+            <div class="promise"><span class="promise-icon blue">⌁</span><strong>Offline by default</strong><span>No upload, account, ad or watermark in this direction.</span></div>
+            <div class="promise"><span class="promise-icon green">✓</span><strong>Proof before publish</strong><span>Outputs stay private until video and audio pass validation.</span></div>
+            <div class="promise"><span class="promise-icon amber">↗</span><strong>Recoverable work</strong><span>Cancel and retry without hiding earlier successful parts.</span></div>
+          </div>
+          <div class="home-lower">
+            <div><p class="eyebrow">Recent output · illustrative</p><strong>Weekend walk · 3 parts</strong><span>Last opened today · nothing is stored by this preview</span></div>
+            <span class="tag neutral">Demo only</span>
+          </div>
+        </article>
+
+        <article class="card panel hidden" id="choose-panel">
+          <div class="panel-heading"><div><p class="eyebrow">Step 2 · source-safe</p><h2>Choose one local video</h2><p class="subhead">The Android app will use the system picker. Your original stays read-only.</p></div><span class="step-count">1 video in</span></div>
+          <label class="drop-zone" for="video-file">
+            <span class="drop-icon" aria-hidden="true">＋</span>
+            <span><strong>Pick a local placeholder</strong><small>Only the displayed name is read in this prototype</small></span>
+            <span class="drop-link">Browse</span>
+            <input id="video-file" type="file" accept="video/*">
+          </label>
+          <div class="file-summary">
+            <div class="file-icon">MP4</div>
+            <div><strong id="file-name">sample-camera.mp4</strong><span id="file-meta">03:23 · 1080p · H.264 / AAC · demo metadata</span></div>
+            <span class="tag success">Read-only</span>
+          </div>
+          <div class="field-grid">
+            <label>Demo duration
+              <input id="duration" type="number" min="2" max="3600" value="203" inputmode="numeric">
+              <small>seconds, used only to draw the plan</small>
+            </label>
+            <label>Demo keyframe spacing
+              <input id="keyframe-spacing" type="number" min="0.5" max="30" step="0.5" value="2" inputmode="decimal">
+              <small>Fast uses a safe earlier boundary</small>
+            </label>
+          </div>
+          <div class="micro-note"><span>i</span><span><strong>Not an upload flow.</strong> The file picker is represented for layout review; this browser page never reads media bytes.</span></div>
+          <div class="button-row"><button class="secondary" data-action="back-home">← Home</button><button class="primary" data-action="to-edit">Continue to split or trim <span>→</span></button></div>
+        </article>
+
+        <article class="card panel hidden" id="edit-panel">
+          <div class="panel-heading"><div><p class="eyebrow">Step 3 · setup</p><h2>Split or trim with a clear trade-off</h2><p class="subhead">Choose the job first. Then choose whether timing or speed is the priority.</p></div><span class="step-count" id="part-count">— parts</span></div>
+          <div class="segmented" role="group" aria-label="Edit job">
+            <button class="segment selected" data-plan="split"><span>▦</span><strong>Split</strong><small>Make a sequence of parts</small></button>
+            <button class="segment" data-plan="trim"><span>⌁</span><strong>Trim</strong><small>Keep one selected range</small></button>
+          </div>
+          <div class="mode-grid" role="group" aria-label="Export mode">
+            <button class="mode-card selected" data-mode="fast"><span class="mode-title"><span class="radio"></span>Fast</span><strong>Keep original quality where safe</strong><span>Copies compatible tracks. Boundaries can move earlier to a safe keyframe.</span></button>
+            <button class="mode-card" data-mode="exact"><span class="mode-title"><span class="radio"></span>Exact</span><strong>Prioritize requested timing</strong><span>Re-encodes when needed. Slower, potentially lossy, and still validated.</span></button>
+          </div>
+          <div class="control-row" id="split-controls">
+            <label>Maximum part duration
+              <div class="input-with-unit"><input id="maximum" type="number" min="1" max="3600" value="60" inputmode="numeric"><span>seconds</span></div>
+              <small>Hard maximum for video and audio — never silently exceeded</small>
+            </label>
+            <div><span class="label-like">Quick limit</span><div class="chip-row"><button class="chip" data-limit="30">30 s</button><button class="chip" data-limit="60">60 s</button><button class="chip" data-limit="90">90 s</button></div><small>Custom duration stays available</small></div>
+          </div>
+          <div class="trim-controls hidden" id="trim-controls">
+            <label>Trim start <input id="trim-start" type="range" min="0" max="203" value="12"><span class="range-readout" id="trim-start-value">00:12</span></label>
+            <label>Trim end <input id="trim-end" type="range" min="1" max="203" value="102"><span class="range-readout" id="trim-end-value">01:42</span></label>
+          </div>
+          <div class="boundary-preview"><div class="preview-label"><span>Boundary preview</span><span id="boundary-copy">Target and safe boundaries are both visible.</span></div><div class="timeline-large"><span class="timeline-base"></span><span class="target-marker marker-a"></span><span class="safe-marker safe-a"></span><span class="target-marker marker-b"></span><span class="safe-marker safe-b"></span><span class="timeline-start">00:00</span><span class="timeline-end" id="timeline-end">03:23</span></div></div>
+          <div class="warning" id="plan-warning" role="status"></div>
+          <div class="button-row"><button class="secondary" data-action="back-choose">← Back</button><button class="primary" data-action="to-review">Review parts <span>→</span></button></div>
+        </article>
+
+        <article class="card panel hidden" id="review-panel">
+          <div class="panel-heading"><div><p class="eyebrow">Step 4 · before work begins</p><h2>Review every part</h2><p class="subhead">A planned boundary is not a published result. Check the plan, mode and warning first.</p></div><span class="step-count" id="review-count">— parts</span></div>
+          <div class="review-summary"><div><span class="summary-label">Source</span><strong id="review-file">sample-camera.mp4</strong><span>Read-only · local processing</span></div><div><span class="summary-label">Mode</span><strong id="review-mode">Fast</strong><span id="review-mode-detail">keyframe-safe copy path</span></div><div><span class="summary-label">Limit</span><strong id="review-limit">60 s</strong><span>hard video + audio maximum</span></div></div>
+          <div class="warning visible" id="review-warning"></div>
+          <div class="parts" id="parts" aria-live="polite"></div>
+          <div class="scenario-box"><div><strong>Explore a simulated state</strong><span>Choose a path to review cancellation, partial failure and retry. No export occurs.</span></div><label class="scenario-select"><span class="sr-only">Simulation scenario</span><select id="scenario"><option value="success">All parts validate</option><option value="partial">Part 2 fails validation</option><option value="cancel">Cancel after part 1</option></select></label></div>
+          <div class="button-row"><button class="secondary" data-action="back-edit">← Adjust plan</button><button class="primary" data-action="start-export">Start simulated export <span>→</span></button></div>
+        </article>
+
+        <article class="card panel hidden" id="export-panel">
+          <div class="panel-heading"><div><p class="eyebrow">Step 5 · simulated only</p><h2 id="export-title">Export stays visible</h2><p class="subhead" id="export-subhead">Temporary work would remain private until each part passes validation.</p></div><span class="step-count" id="export-mode">Fast</span></div>
+          <div class="export-state" id="export-state"><div class="spinner" aria-hidden="true"></div><div><strong id="export-detail-title">Preparing private temporary files…</strong><span id="export-detail">No video is being encoded in this page.</span></div></div>
+          <div class="progress-track"><div class="progress-bar" id="progress-bar"></div></div><div class="progress-label"><span id="progress-part">Part 1 of 4</span><span id="progress-percent">0%</span></div>
+          <div class="queue" id="export-queue" aria-live="polite"></div>
+          <div class="integrity-list"><div><span class="check-dot pending" id="check-bound"></span><span><strong>Hard maximum</strong><small>Video and audio end would be checked.</small></span></div><div><span class="check-dot pending" id="check-source"></span><span><strong>Source untouched</strong><small>Input is opened read-only.</small></span></div><div><span class="check-dot pending" id="check-gallery"></span><span><strong>Gallery publication</strong><small>Only a complete valid file would become visible.</small></span></div></div>
+          <div class="export-actions"><button class="secondary" id="cancel-export">Cancel export</button><button class="secondary hidden" id="view-results">View saved results <span>→</span></button><button class="primary hidden" id="retry-export">Retry failed part <span>↻</span></button></div>
+        </article>
+
+        <article class="card panel hidden" id="results-panel">
+          <div class="panel-heading"><div><p class="eyebrow">Step 6 · handoff</p><h2 id="results-title">Ready to share</h2><p class="subhead" id="results-copy">Only validated demo outputs appear here. The prototype created no files.</p></div><span class="step-count success-label">Validated demo</span></div>
+          <div class="result-banner" id="result-banner"><span class="result-icon">✓</span><div><strong>Nothing reaches the gallery early.</strong><span>In the Android app, a validated output would be published privately and then made visible.</span></div></div>
+          <div class="result-list" id="result-list"></div>
+          <div class="share-actions"><button class="primary" id="share-next">Share next <span>→</span></button><button class="secondary" id="share-all">Share all <span>↗</span></button></div>
+          <div class="success-box"><strong>Ordered sharing is intentional.</strong><span>Share next hands off one validated file at a time. A failed or over-limit part never gets silently included.</span></div>
+          <div class="button-row"><button class="text-button" data-action="back-review">← Review plan</button><button class="secondary" data-action="restart">Start another video</button><button class="secondary hidden" id="retry-result">Retry failed part <span>↻</span></button></div>
+        </article>
+      </div>
+
+      <aside class="card explainer" aria-label="Design rationale preview">
+        <div class="explainer-heading"><p class="eyebrow">Promise to review</p><span class="lock-badge">local first</span></div>
+        <h2 id="explainer-title">Fast vs Exact</h2>
+        <p id="explainer-copy">Fast keeps original bits and is quick, but a requested boundary can move earlier. It never moves later than the hard maximum.</p>
+        <div class="legend"><span class="legend-line fast-line"></span><span>safe planned boundary</span></div><div class="legend"><span class="legend-line target-line"></span><span>requested boundary</span></div>
+        <div class="mini-timeline" aria-label="Illustration of safe and requested boundaries"><span class="timeline-track"></span><span class="target-mark mark-one"></span><span class="safe-mark safe-one"></span><span class="target-mark mark-two"></span><span class="safe-mark safe-two"></span></div>
+        <div class="callout"><strong>Hard maximum</strong><span>A candidate that ends over the selected limit is rejected and removed before publication.</span></div><div class="callout"><strong>No silent fallback</strong><span>Fast does not quietly become Exact. The mode and conversion path stay visible.</span></div><div class="callout"><strong>Partial success stays useful</strong><span>Successful parts remain available while one failed part offers a retry.</span></div>
+        <div class="open-note"><span>⌘</span><span><strong>Visual direction is provisional.</strong> Brand name, palette, type and icon system remain open for approval.</span></div>
+      </aside>
+    </section>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <footer>Design checkpoint · processing is simulated · no Android implementation or deployment is part of this prototype</footer>
+  </main>
+  <script>
+(() => {
+  const state = {
+    step: 1,
+    mode: 'fast',
+    plan: 'split',
+    duration: 203,
+    maximum: 60,
+    spacing: 2,
+    trimStart: 12,
+    trimEnd: 102,
+    scenario: 'success',
+    parts: [],
+    statuses: [],
+    timer: null,
+    progress: 0,
+    failedIndex: null,
+    canceled: false,
+    shared: new Set(),
+  };
+
+  const $ = (selector) => document.querySelector(selector);
+  const $$ = (selector) => [...document.querySelectorAll(selector)];
+  const formatTime = (seconds) => {
+    const total = Math.max(0, Math.round(seconds));
+    return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+  };
+  const clamp = (value, fallback, min, max) => {
+    const number = Number(value);
+    return Number.isFinite(number) ? Math.min(max, Math.max(min, number)) : fallback;
+  };
+
+  function setStep(step) {
+    state.step = step;
+    ['home', 'choose', 'edit', 'review', 'export', 'results'].forEach((name, index) => {
+      $(`#${name}-panel`).classList.toggle('hidden', index + 1 !== step);
+    });
+    $$('.step').forEach((button) => {
+      const target = Number(button.dataset.step);
+      button.classList.toggle('active', target === step);
+      button.classList.toggle('complete', target < step);
+      button.setAttribute('aria-current', target === step ? 'step' : 'false');
+    });
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function readInputs() {
+    state.duration = clamp($('#duration').value, 203, 2, 3600);
+    state.maximum = clamp($('#maximum').value, 60, 1, 3600);
+    state.spacing = clamp($('#keyframe-spacing').value, 2, 0.5, 30);
+    state.trimStart = clamp($('#trim-start').value, 12, 0, Math.max(1, state.duration - 1));
+    state.trimEnd = clamp($('#trim-end').value, 102, state.trimStart + 1, state.duration);
+    if (state.trimEnd <= state.trimStart) state.trimEnd = Math.min(state.duration, state.trimStart + 1);
+  }
+
+  function makeParts() {
+    readInputs();
+    const planned = [];
+    let start = state.plan === 'trim' ? state.trimStart : 0;
+    const end = state.plan === 'trim' ? state.trimEnd : state.duration;
+    const limit = state.maximum;
+
+    if (state.plan === 'trim') {
+      let target = end;
+      let safeEnd = end;
+      let moved = false;
+      if (state.mode === 'fast' && end - start > state.spacing) {
+        safeEnd = Math.max(start + 1, Math.floor((end - state.spacing) / state.spacing) * state.spacing);
+        moved = Math.abs(safeEnd - target) > 0.05;
+      }
+      planned.push({ start, end: safeEnd, target, moved });
+    } else {
+      while (start < end - 0.001 && planned.length < 100) {
+        const target = Math.min(start + limit, end);
+        let safeEnd = target;
+        let moved = false;
+        if (state.mode === 'fast' && target < end) {
+          safeEnd = Math.max(start + 1, Math.floor((target - state.spacing) / state.spacing) * state.spacing);
+          moved = Math.abs(safeEnd - target) > 0.05;
+        }
+        if (safeEnd <= start + 0.001) safeEnd = Math.min(end, start + limit);
+        planned.push({ start, end: safeEnd, target, moved });
+        start = safeEnd;
+      }
+    }
+
+    state.parts = planned.map((part, index) => ({ ...part, index: index + 1 }));
+    renderPlan();
+  }
+
+  function renderPlan() {
+    const moved = state.parts.some((part) => part.moved);
+    const over = state.parts.some((part) => part.end - part.start > state.maximum + 0.001);
+    const planLabel = state.plan === 'trim' ? 'trimmed range' : `${state.parts.length} part${state.parts.length === 1 ? '' : 's'}`;
+    $('#part-count').textContent = planLabel;
+    $('#review-count').textContent = planLabel;
+    $('#timeline-end').textContent = formatTime(state.duration);
+    $('#trim-controls').classList.toggle('hidden', state.plan !== 'trim');
+    $('#split-controls').classList.toggle('hidden', state.plan === 'trim');
+    $('#trim-start-value').textContent = formatTime(state.trimStart);
+    $('#trim-end-value').textContent = formatTime(state.trimEnd);
+
+    $('#parts').innerHTML = state.parts.map((part) => {
+      const length = part.end - part.start;
+      const note = part.moved ? `Fast backs boundary up from ${formatTime(part.target)}` : 'within hard maximum';
+      return `<div class="part-row"><span class="part-number">${String(part.index).padStart(2, '0')}</span><div><strong>${state.plan === 'trim' ? 'trimmed_highlight.mp4' : `part${String(part.index).padStart(2, '0')}of${String(state.parts.length).padStart(2, '0')}.mp4`}</strong><small>${formatTime(part.start)} → ${formatTime(part.end)} · ${note}</small></div><span class="part-time">${length.toFixed(1)} s</span></div>`;
+    }).join('');
+
+    const warning = $('#plan-warning');
+    const reviewWarning = $('#review-warning');
+    const warningText = over
+      ? 'This candidate exceeds the hard maximum and would be rejected before gallery publication.'
+      : moved
+        ? 'Boundary warning: Fast backs the requested cut up to a safe keyframe. The shorter result is intentional and visible.'
+        : state.mode === 'exact'
+          ? 'Exact requests the shown timing by re-encoding. The closed output still has to pass video and audio validation.'
+          : 'The requested boundaries are currently inside the hard maximum.';
+    warning.textContent = warningText;
+    warning.classList.toggle('visible', moved || over || state.mode === 'exact');
+    reviewWarning.textContent = warningText;
+    reviewWarning.classList.toggle('visible', moved || over || state.mode === 'exact');
+    $('#review-file').textContent = $('#file-name').textContent;
+    $('#review-mode').textContent = state.mode === 'fast' ? 'Fast' : 'Exact';
+    $('#review-mode-detail').textContent = state.mode === 'fast' ? 'keyframe-safe copy path' : 'timing-first re-encode path';
+    $('#review-limit').textContent = state.plan === 'trim' ? `${formatTime(state.trimStart)}–${formatTime(state.trimEnd)}` : `${state.maximum} s`;
+
+    $('#boundary-copy').textContent = moved ? 'Fast boundary is earlier than target.' : state.mode === 'exact' ? 'Exact target is shown; validation remains required.' : 'Target and safe boundaries are both visible.';
+    $('#explainer-title').textContent = state.mode === 'exact' ? 'Exact mode' : 'Fast mode';
+    $('#explainer-copy').textContent = state.mode === 'exact'
+      ? 'Exact aims for the requested timing by re-encoding. It can be slower, lossy and device-dependent, so the closed result still needs validation.'
+      : 'Fast keeps original bits and is quick, but a requested cut can move earlier. It never moves later than the hard maximum.';
+  }
+
+  function resetStatuses() {
+    state.statuses = state.parts.map(() => 'queued');
+    state.failedIndex = null;
+    state.canceled = false;
+    state.shared = new Set();
+  }
+
+  function renderQueue() {
+    $('#export-queue').innerHTML = state.parts.map((part, index) => {
+      const status = state.statuses[index] || 'queued';
+      const labels = { queued: 'Queued', processing: 'Processing', validated: 'Validated', failed: 'Needs retry', canceled: 'Canceled' };
+      const icons = { queued: '·', processing: '…', validated: '✓', failed: '!', canceled: '×' };
+      const filename = state.plan === 'trim' ? 'trimmed_highlight.mp4' : `part${String(part.index).padStart(2, '0')}of${String(state.parts.length).padStart(2, '0')}.mp4`;
+      return `<div class="queue-row ${status}"><span class="queue-icon">${icons[status]}</span><div><strong>${filename}</strong><small>${formatTime(part.start)} → ${formatTime(part.end)} · ${labels[status]}</small></div><span class="queue-status">${labels[status]}</span></div>`;
+    }).join('');
+  }
+
+  function renderIntegrity(progress) {
+    $('#check-bound').classList.toggle('done', progress >= 35 || state.statuses.includes('validated'));
+    $('#check-source').classList.toggle('done', progress >= 55 || state.statuses.includes('validated'));
+    $('#check-gallery').classList.toggle('done', progress >= 80 && !state.failedIndex && !state.canceled);
+  }
+
+  function updateExportCopy(title, detail) {
+    $('#export-detail-title').textContent = title;
+    $('#export-detail').textContent = detail;
+  }
+
+  function finishExport() {
+    clearInterval(state.timer);
+    state.timer = null;
+    state.progress = 100;
+    state.statuses = state.parts.map(() => 'validated');
+    renderQueue();
+    renderIntegrity(100);
+    $('#progress-bar').style.width = '100%';
+    $('#progress-percent').textContent = '100%';
+    $('#progress-part').textContent = `${state.parts.length} of ${state.parts.length} parts`;
+    updateExportCopy('Validation complete', 'Every simulated part passed. In Android, only then would gallery publication begin.');
+    $('#cancel-export').classList.add('hidden');
+    $('#view-results').classList.remove('hidden');
+    $('#retry-export').classList.add('hidden');
+  }
+
+  function startExport() {
+    makeParts();
+    resetStatuses();
+    state.scenario = $('#scenario').value;
+    setStep(5);
+    $('#export-mode').textContent = state.mode === 'fast' ? 'Fast' : 'Exact';
+    $('#progress-bar').style.width = '0%';
+    $('#progress-percent').textContent = '0%';
+    $('#progress-part').textContent = `Part 1 of ${state.parts.length}`;
+    $('#cancel-export').classList.remove('hidden');
+    $('#view-results').classList.add('hidden');
+    $('#retry-export').classList.add('hidden');
+    updateExportCopy('Preparing private temporary files…', 'No video is being encoded in this page.');
+    $$('.check-dot').forEach((dot) => dot.classList.remove('done'));
+    renderQueue();
+    let progress = 0;
+    clearInterval(state.timer);
+    state.timer = setInterval(() => {
+      progress += 5;
+      state.progress = progress;
+      const count = state.parts.length;
+      const current = Math.min(count, Math.max(1, Math.ceil((progress / 100) * count)));
+      state.statuses = state.parts.map((_, index) => {
+        if (progress >= ((index + 1) / count) * 100) return 'validated';
+        if (index === current - 1) return 'processing';
+        return 'queued';
+      });
+      renderQueue();
+      $('#progress-bar').style.width = `${progress}%`;
+      $('#progress-percent').textContent = `${progress}%`;
+      $('#progress-part').textContent = progress >= 100 ? `${count} of ${count} parts` : `Part ${current} of ${count}`;
+      renderIntegrity(progress);
+      if (state.scenario === 'partial' && progress >= Math.max(48, (2 / count) * 100) && count > 1) {
+        clearInterval(state.timer);
+        state.timer = null;
+        state.failedIndex = 1;
+        state.statuses[1] = 'failed';
+        state.statuses = state.statuses.map((status, index) => index === 1 ? 'failed' : index === 0 ? 'validated' : 'queued');
+        updateExportCopy('Part 02 needs a retry', 'The simulated validator rejected this candidate. Earlier validated work stays available; nothing failed was published.');
+        $('#cancel-export').classList.add('hidden');
+        $('#view-results').classList.remove('hidden');
+        $('#retry-export').classList.remove('hidden');
+        renderQueue();
+      } else if (progress >= 100) {
+        finishExport();
+      }
+    }, 120);
+  }
+
+  function cancelExport() {
+    clearInterval(state.timer);
+    state.timer = null;
+    state.canceled = true;
+    const completed = Math.max(0, Math.floor((state.progress / 100) * state.parts.length));
+    state.statuses = state.parts.map((_, index) => index < completed ? 'validated' : 'canceled');
+    state.failedIndex = null;
+    renderQueue();
+    $('#cancel-export').classList.add('hidden');
+    $('#view-results').classList.remove('hidden');
+    $('#retry-export').classList.add('hidden');
+    updateExportCopy('Export canceled safely', 'Temporary work would be cleaned up. Any validated parts remain available; unfinished parts are not published.');
+    renderIntegrity(state.progress);
+    showToast('Canceled. Earlier validated parts are still safe.');
+  }
+
+  function retryFailed() {
+    if (state.failedIndex === null) return;
+    const retryIndex = state.failedIndex;
+    state.statuses[retryIndex] = 'processing';
+    setStep(5);
+    $('#cancel-export').classList.add('hidden');
+    $('#view-results').classList.add('hidden');
+    $('#retry-export').classList.add('hidden');
+    updateExportCopy('Retrying Part 02…', 'Only the failed part is being retried in this simulation.');
+    renderQueue();
+    window.setTimeout(() => {
+      state.statuses[retryIndex] = 'validated';
+      state.failedIndex = null;
+      updateExportCopy('Retry validated', 'The recovered part is now safe to include in the ordered results.');
+      renderQueue();
+      $('#view-results').classList.remove('hidden');
+      showToast('Part 02 validated on retry.');
+    }, 900);
+  }
+
+  function renderResults() {
+    const canceled = state.canceled;
+    const partial = state.failedIndex !== null || state.statuses.includes('failed');
+    const validated = state.statuses.filter((status) => status === 'validated').length;
+    $('#results-title').textContent = canceled ? 'Export canceled safely' : partial ? 'Some parts are ready' : 'Ready to share';
+    $('#results-copy').textContent = canceled
+      ? `${validated} validated part${validated === 1 ? '' : 's'} remain available. Unfinished temporary work would be cleaned up.`
+      : partial
+        ? `${validated} part${validated === 1 ? '' : 's'} passed validation. Part 02 is retained as a retry, not silently dropped.`
+        : 'Only validated demo outputs appear here. The prototype created no files.';
+    $('#result-banner').classList.toggle('partial', partial || canceled);
+    $('#result-banner .result-icon').textContent = partial ? '!' : canceled ? '×' : '✓';
+    $('#result-banner strong').textContent = partial ? 'Partial success is still useful.' : canceled ? 'Canceled work stays private.' : 'Nothing reaches the gallery early.';
+    $('#result-banner span:not(.result-icon)').textContent = partial ? 'Earlier valid parts stay shareable while the failed part offers a clear retry.' : canceled ? 'A cancel action cleans up unfinished work and preserves only completed validation.' : 'In the Android app, a validated output would be published privately and then made visible.';
+    $('#result-list').innerHTML = state.parts.map((part, index) => {
+      const status = state.statuses[index] || 'queued';
+      const valid = status === 'validated';
+      const failed = status === 'failed';
+      const filename = state.plan === 'trim' ? 'trimmed_highlight.mp4' : `part${String(part.index).padStart(2, '0')}of${String(state.parts.length).padStart(2, '0')}.mp4`;
+      const tag = valid ? (state.shared.has(index) ? 'shared in demo' : 'validated') : failed ? 'retry needed' : status === 'canceled' ? 'not written' : 'not reached';
+      return `<div class="result-row ${valid ? 'valid' : failed ? 'failed' : ''}"><span class="part-number">${String(part.index).padStart(2, '0')}</span><div><strong>${filename}</strong><small>${formatTime(part.start)} → ${formatTime(part.end)} · ${state.mode === 'fast' ? 'copy path' : 're-encode path'}</small></div><span class="tag ${valid ? 'success' : failed ? 'danger' : 'neutral'}">${tag}</span>${valid ? `<button class="row-share" data-share="${index}">Share</button>` : ''}</div>`;
+    }).join('');
+    $('#retry-result').classList.toggle('hidden', !partial);
+    $('#share-next').disabled = validated === 0;
+    $('#share-all').disabled = validated === 0;
+    $$('.row-share').forEach((button) => button.addEventListener('click', () => shareOne(Number(button.dataset.share))));
+  }
+
+  function shareOne(index) {
+    if (state.statuses[index] !== 'validated') return;
+    state.shared.add(index);
+    renderResults();
+    showToast(`Part ${String(index + 1).padStart(2, '0')} is ready for the WhatsApp share handoff.`);
+  }
+
+  function shareNext() {
+    const index = state.statuses.findIndex((status, i) => status === 'validated' && !state.shared.has(i));
+    if (index >= 0) shareOne(index);
+  }
+
+  function shareAll() {
+    state.statuses.forEach((status, index) => { if (status === 'validated') state.shared.add(index); });
+    renderResults();
+    showToast('All validated parts are selected in order for sharing.');
+  }
+
+  function showToast(message) {
+    const toast = $('#toast');
+    toast.textContent = message;
+    toast.classList.add('show');
+    window.clearTimeout(showToast.timer);
+    showToast.timer = window.setTimeout(() => toast.classList.remove('show'), 2800);
+  }
+
+  function restart() {
+    clearInterval(state.timer);
+    state.step = 1;
+    state.mode = 'fast';
+    state.plan = 'split';
+    state.failedIndex = null;
+    state.canceled = false;
+    setStep(1);
+  }
+
+  $('#video-file').addEventListener('change', (event) => {
+    const file = event.target.files[0];
+    if (!file) return;
+    $('#file-name').textContent = file.name;
+    $('#file-meta').textContent = 'Local name only · not uploaded · demo duration remains editable';
+  });
+  $$('.mode-card').forEach((button) => button.addEventListener('click', () => {
+    state.mode = button.dataset.mode;
+    $$('.mode-card').forEach((card) => card.classList.toggle('selected', card === button));
+    makeParts();
+  }));
+  $$('.segment').forEach((button) => button.addEventListener('click', () => {
+    state.plan = button.dataset.plan;
+    $$('.segment').forEach((segment) => segment.classList.toggle('selected', segment === button));
+    makeParts();
+  }));
+  $$('.chip').forEach((button) => button.addEventListener('click', () => {
+    $('#maximum').value = button.dataset.limit;
+    makeParts();
+  }));
+  ['duration', 'maximum', 'keyframe-spacing', 'trim-start', 'trim-end'].forEach((id) => $(`#${id}`).addEventListener('input', makeParts));
+  $('#scenario').addEventListener('change', (event) => { state.scenario = event.target.value; });
+  $('#cancel-export').addEventListener('click', cancelExport);
+  $('#view-results').addEventListener('click', () => { renderResults(); setStep(6); });
+  $('#retry-export').addEventListener('click', retryFailed);
+  $('#retry-result').addEventListener('click', retryFailed);
+  $('#share-next').addEventListener('click', shareNext);
+  $('#share-all').addEventListener('click', shareAll);
+  $$('.step').forEach((button) => button.addEventListener('click', () => {
+    const target = Number(button.dataset.step);
+    if (target === 1 || target < state.step || target === state.step) setStep(target);
+  }));
+  $$('[data-action="home"]').forEach((button) => button.addEventListener('click', (event) => { event.preventDefault(); setStep(1); }));
+  $$('[data-action="start"]').forEach((button) => button.addEventListener('click', () => setStep(2)));
+  $$('[data-action="review-states"]').forEach((button) => button.addEventListener('click', () => { setStep(4); showToast('Choose “Part 2 fails validation” to explore retry.'); }));
+  $$('[data-action="back-home"]').forEach((button) => button.addEventListener('click', () => setStep(1)));
+  $$('[data-action="to-edit"]').forEach((button) => button.addEventListener('click', () => { makeParts(); setStep(3); }));
+  $$('[data-action="back-choose"]').forEach((button) => button.addEventListener('click', () => setStep(2)));
+  $$('[data-action="to-review"]').forEach((button) => button.addEventListener('click', () => { makeParts(); setStep(4); }));
+  $$('[data-action="back-edit"]').forEach((button) => button.addEventListener('click', () => setStep(3)));
+  $$('[data-action="start-export"]').forEach((button) => button.addEventListener('click', startExport));
+  $$('[data-action="back-review"]').forEach((button) => button.addEventListener('click', () => setStep(4)));
+  $$('[data-action="restart"]').forEach((button) => button.addEventListener('click', restart));
+
+  makeParts();
+  setStep(1);
+})();
+
+  </script>
+</body>
+</html>

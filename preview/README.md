@@ -1,17 +1,30 @@
-# Video Splitter web flow preview
+# Video Splitter clickable web prototype
 
-This is the approved M0.5 design checkpoint. It is a static, local interaction mockup of:
+This is an original, static design prototype for the research approval gate. It walks through:
 
-1. choosing one placeholder video;
-2. comparing Fast and Exact modes;
-3. previewing real planned part boundaries and the selected maximum;
-4. seeing an export/progress state; and
-5. seeing validated results or an explicit failure message.
+1. Home;
+2. Choose Video;
+3. Split or Trim;
+4. Review Parts;
+5. Export; and
+6. Results and Sharing.
 
-It **does not** read, upload, encode or save video files. A selected local file is used only for its displayed name. The preview must be reviewed before the full Android Compose interface is implemented.
+The prototype makes the product constraints reviewable before Android implementation:
+
+- Fast versus Exact mode with plain-language trade-offs;
+- requested versus safe keyframe boundaries and a hard maximum warning;
+- simulated progress, current-part status and cancellation;
+- simulated partial failure with successful-part retention and retry;
+- validated results, Share next, Share all and per-part sharing;
+- clearly labelled simulated processing and source-safe/offline promises;
+- provisional visual direction only — final brand name, palette, typography and icon system remain open.
+
+It never reads media bytes, uploads, encodes, publishes or saves a selected file. The file input is used only to display a local filename.
 
 Run from the repository root:
 
 ```bash
 python3 -m http.server 4173 --bind 0.0.0.0 --directory preview
 ```
+
+For the failure-state path, choose **Part 2 fails validation** on Review Parts. For cancellation, choose **Cancel after part 1** and start the simulated export. The prototype is a design deliverable, not Android code and not a deployed service.
