@@ -1,30 +1,28 @@
-# Video Splitter clickable web prototype
+# Video Splitter V1 static companion
 
-This is an original, static design prototype for the research approval gate. It walks through:
+This directory contains the polished, responsive static showcase and clickable V1 mirror for Video Splitter. It is intentionally HTML/CSS/JavaScript only: no backend, paid APIs, trackers, analytics, media uploads, browser encoding, or generated video files.
+
+The responsive phone-frame preview walks through:
 
 1. Home;
 2. Choose Video;
-3. Split or Trim;
+3. Editor with Equal parts or Trim, 15/30/60/90-second presets, custom duration, and Fast or Exact;
 4. Review Parts;
-5. Export; and
-6. Results and Sharing.
+5. Exporting with notification-style progress, validation, and Cancel; and
+6. Results with validated clips, partial failure, Retry, Share next, Share all, per-part Share, and simulated quick playback.
 
-The prototype makes the product constraints reviewable before Android implementation:
+Settings & About includes the Material 3 Light/Dark theme, default mode and duration, the offline privacy pledge, and open-source notices. The companion showcase explains the Fast vs Exact trade-off and keeps the exact project status and trust messaging visible.
 
-- Fast versus Exact mode with plain-language trade-offs;
-- requested versus safe keyframe boundaries and a hard maximum warning;
-- simulated progress, current-part status and cancellation;
-- simulated partial failure with successful-part retention and retry;
-- validated results, Share next, Share all and per-part sharing;
-- clearly labelled simulated processing and source-safe/offline promises;
-- provisional visual direction only — final brand name, palette, typography and icon system remain open.
+The disclosure is deliberate: **Simulated UI Preview — real video splitting runs offline in the native Android APK.** The file picker uses only a displayed local filename; this page never reads media bytes.
 
-It never reads media bytes, uploads, encodes, publishes or saves a selected file. The file input is used only to display a local filename.
+## Run locally
 
-Run from the repository root:
+From the repository root:
 
 ```bash
 python3 -m http.server 4173 --bind 0.0.0.0 --directory preview
 ```
 
-For the failure-state path, choose **Part 2 fails validation** on Review Parts. For cancellation, choose **Cancel after part 1** and start the simulated export. The prototype is a design deliverable, not Android code and not a deployed service.
+Open `http://localhost:4173/`. The standalone `VIDEO-SPLITER-APP_CLICKABLE_PROTOTYPE.html` contains the same HTML, CSS, and JavaScript inline for offline review. Keep it synchronized with `index.html`, `styles.css`, and `app.js` when changing the preview.
+
+The repository-root `vercel.json` rewrites the Vercel root to this directory for a static deployment; it does not add a backend or processing service.

@@ -1,0 +1,8 @@
+{
+  "version": 2,
+  "cleanUrls": true,
+  "rewrites": [
+    { "source": "/", "destination": "/preview/index.html" },
+    { "source": "/(.*)", "destination": "/preview/$1" }
+  ]
+}
