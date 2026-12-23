@@ -48,10 +48,10 @@ object ExportServiceContract {
             putExtra(EXTRA_SOURCE_NAME, request.sourceName)
             putExtra(EXTRA_MODE, request.mode.name)
             putIntegerArrayListExtra(EXTRA_INDEXES, ArrayList(request.parts.map { it.index }))
-            putLongArrayListExtra(EXTRA_STARTS, ArrayList(request.parts.map { it.rangeStartMs }))
-            putLongArrayListExtra(EXTRA_ENDS, ArrayList(request.parts.map { it.rangeEndMs }))
+            putExtra(EXTRA_STARTS, request.parts.map { it.rangeStartMs }.toLongArray())
+            putExtra(EXTRA_ENDS, request.parts.map { it.rangeEndMs }.toLongArray())
             putStringArrayListExtra(EXTRA_NAMES, ArrayList(request.parts.map { it.fileName }))
-            putLongArrayListExtra(EXTRA_LIMITS, ArrayList(request.parts.map { it.maxDurationMs }))
+            putExtra(EXTRA_LIMITS, request.parts.map { it.maxDurationMs }.toLongArray())
         }
 
     fun cancelIntent(context: Context): Intent =
@@ -65,10 +65,10 @@ object ExportServiceContract {
             ?.let { runCatching { ExportMode.valueOf(it) }.getOrNull() }
             ?: return null
         val indexes = intent.getIntegerArrayListExtra(EXTRA_INDEXES).orEmpty()
-        val starts = intent.getLongArrayListExtra(EXTRA_STARTS).orEmpty()
-        val ends = intent.getLongArrayListExtra(EXTRA_ENDS).orEmpty()
+        val starts = intent.getLongArrayExtra(EXTRA_STARTS) ?: LongArray(0)
+        val ends = intent.getLongArrayExtra(EXTRA_ENDS) ?: LongArray(0)
         val names = intent.getStringArrayListExtra(EXTRA_NAMES).orEmpty()
-        val limits = intent.getLongArrayListExtra(EXTRA_LIMITS).orEmpty()
+        val limits = intent.getLongArrayExtra(EXTRA_LIMITS) ?: LongArray(0)
         if (indexes.isEmpty() || listOf(starts.size, ends.size, names.size, limits.size).any { it != indexes.size }) {
             return null
         }
