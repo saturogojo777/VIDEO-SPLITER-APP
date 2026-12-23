@@ -1,1 +1,35 @@
-# VIDEO-SPLITER-APP
+# Video Splitter
+
+Offline Android video splitter and trimmer, now at the approved first testable half milestone.
+
+## Current status
+
+- The focused offline direction, V1 scope, Fast/Exact honesty rules and validated-parts-only publication are approved.
+- The repository now contains a Gradle 8.13 wrapper, pure Kotlin duration/trim/equal-part planning with unit tests, Android Photo Picker/document fallback, metadata probing, a Media3 preview, Fast stream copy, Exact Transformer re-encode, closed-file validation, pending MediaStore publication and a Compose Home → Editor → Exporting → Results flow.
+- The implementation is source-complete for this half milestone, but it is not a compiled or device-validated claim. No GitHub Actions run, APK, installation or Oppo A96 test has run yet.
+- The physical Oppo A96 remains the mandatory device gate. Android 13 is recorded from the user; the exact ColorOS version/build, storage and runtime behavior still need evidence.
+- Display name `Video Splitter` and package ID `com.saturogojo.videosplitter` are **provisional**. Confirm both before release setup; release signing credentials remain outside this repository.
+
+## Integrity and privacy rules
+
+- The selected source URI is read-only. Processing is local and no upload, account, ad, watermark, paid API or paid SDK is used.
+- Fast and Exact are separate explicit paths. Fast never silently becomes Exact; keyframe-approximate boundaries are shown as warnings.
+- A temporary output is validated only after the muxer/Transformer closes it. Invalid, over-limit, failed and cancelled candidates are deleted before gallery publication.
+- Android 10+ publication uses a pending MediaStore row under `Movies/VideoSplitter/`; older Android uses the same destination folder with a FileProvider share URI.
+- The manifest intentionally has no `INTERNET` permission. No GPL implementation is copied.
+
+## Free-usage guardrail
+
+Before manually running the GitHub Actions workflow, check GitHub billing and budgets and ensure the hard-stop/no-charge settings from [`research/ROADMAP_AND_TEST_PLAN.md`](research/ROADMAP_AND_TEST_PLAN.md) are in place. The workflow is intentionally `workflow_dispatch`-only so a push cannot start paid or metered work unexpectedly.
+
+## Local web preview
+
+The preview uses only static files and does not upload or process a video. It remains a flow reference, not the Android implementation. From the repository root:
+
+```bash
+python3 -m http.server 4173 --bind 0.0.0.0 --directory preview
+```
+
+## Android build
+
+The sandbox does not include Java, the Android SDK or Maven access, so no local Android build has been claimed. The committed `gradlew` wrapper declares Gradle 8.13; the manual GitHub Actions workflow is the planned compile/test/APK evidence path after the free-usage safety check. Release credentials never belong in this repository.

@@ -1,0 +1,26 @@
+# Gradle
+.gradle/
+/build/
+*/build/
+!gradle/wrapper/gradle-wrapper.jar
+
+# Android Studio / IntelliJ
+.idea/
+*.iml
+local.properties
+.externalNativeBuild/
+.cxx/
+
+# Signing and local credentials
+*.jks
+*.keystore
+*.p12
+keystore.properties
+
+# Local preview artifacts
+preview/node_modules/
+preview/.cache/
+
+# OS files
+.DS_Store
+Thumbs.db
