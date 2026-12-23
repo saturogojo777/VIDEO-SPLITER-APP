@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Check the APK's native libraries for the basic 16 KB packaging constraints.
+"""Check an APK's 16 KB native-library packaging constraints.
 
-M0 intentionally has no native libraries. If a future dependency adds one, this
-check requires an uncompressed, 16 KiB-aligned ZIP entry and checks ELF LOAD
-alignment when readelf is available on the runner.
+Android's 16 KB page-size requirement applies to 64-bit ABIs (arm64-v8a and
+x86_64). 32-bit libraries may still use 4 KiB ELF alignment, so they are
+reported as skipped rather than incorrectly failing the check.
 """
 
 from pathlib import Path
@@ -13,19 +13,33 @@ import sys
 import zipfile
 
 PAGE = 16 * 1024
+STRICT_ABIS = {"arm64-v8a", "x86_64"}
 apk = Path(sys.argv[1]) if len(sys.argv) == 2 else Path("app/build/outputs/apk/debug/app-debug.apk")
 if not apk.is_file():
     print(f"APK not found: {apk}", file=sys.stderr)
     sys.exit(2)
 
+print(f"APK size: {apk.stat().st_size} bytes")
 failures = []
+skipped = []
 with zipfile.ZipFile(apk) as archive:
     native = [info for info in archive.infolist() if info.filename.endswith(".so")]
     if not native:
         print("16 KB check passed: APK contains no native .so libraries.")
         sys.exit(0)
 
+    strict_native = []
     for info in native:
+        path_parts = Path(info.filename).parts
+        abi = path_parts[1] if len(path_parts) >= 3 and path_parts[0] == "lib" else None
+        if abi not in STRICT_ABIS:
+            if abi is None:
+                failures.append(f"{info.filename}: native library is not under lib/<abi>/")
+            else:
+                skipped.append(f"{info.filename}: non-64-bit ABI {abi}")
+            continue
+        strict_native.append(info)
+
         data_offset = info.header_offset + 30 + len(info.filename.encode()) + len(info.extra)
         if info.compress_type != zipfile.ZIP_STORED:
             failures.append(f"{info.filename}: native library is compressed")
@@ -46,17 +60,32 @@ with zipfile.ZipFile(apk) as archive:
                 )
                 for line in result.stdout.splitlines():
                     fields = line.split()
-                    if fields and fields[0] == "LOAD" and len(fields) >= 8:
-                        align = fields[-1]
-                        if align.lower() not in {"0x4000", "0x8000", "0x10000"}:
-                            failures.append(f"{info.filename}: ELF LOAD alignment is {align}, not at least 16 KiB")
+                    if not fields or fields[0] != "LOAD" or len(fields) < 8:
+                        continue
+                    align = fields[-1]
+                    try:
+                        align_value = int(align, 0)
+                    except ValueError:
+                        failures.append(f"{info.filename}: could not parse ELF LOAD alignment {align}")
+                        continue
+                    if align_value < PAGE:
+                        failures.append(
+                            f"{info.filename}: ELF LOAD alignment is {align}, not at least 16 KiB",
+                        )
             finally:
                 temp.unlink(missing_ok=True)
+
+if skipped:
+    print("Skipped non-64-bit native libraries:")
+    for item in skipped:
+        print(f"- {item}")
 
 if failures:
     print("16 KB native-library check failed:")
     for failure in failures:
         print(f"- {failure}")
+        escaped = failure.replace("%", "%25").replace("\r", "%0D").replace("\n", "%0A")
+        print(f"::error file=tools/check_16kb_apk.py,title=16 KB native-library check::{escaped}")
     sys.exit(1)
 
-print(f"16 KB check passed for {len(native)} native library/libraries.")
+print(f"16 KB check passed for {len(strict_native)} 64-bit native library/libraries.")
