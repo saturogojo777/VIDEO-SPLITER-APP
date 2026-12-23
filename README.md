@@ -1,15 +1,22 @@
 # Video Splitter
 
-Offline Android video splitter and trimmer plan, now at the approved M0/M0.5 starting point.
+Offline Android video splitter and trimmer, now at the approved first testable half milestone.
 
 ## Current status
 
-- The revised plan is approved; see [`research/FINAL_REPORT.md`](research/FINAL_REPORT.md).
-- M0 shell files and a manual-only CI workflow have been added.
-- The local web flow preview is in [`preview/`](preview/README.md).
-- No video processing, Android picker, full Compose UI, release signing or device test is claimed yet.
-- The physical Oppo A96 is the mandatory device gate. Android 13 is recorded from the user; the exact ColorOS version/build must still be recorded at M0.
-- Display name `Video Splitter` and package ID `com.saturogojo.videosplitter` are **provisional**. Confirm both before M0 release setup; nothing is published by this repository.
+- The focused offline direction, V1 scope, Fast/Exact honesty rules and validated-parts-only publication are approved.
+- The repository now contains a Gradle 8.13 wrapper, pure Kotlin duration/trim/equal-part planning with unit tests, Android Photo Picker/document fallback, metadata probing, a Media3 preview, Fast stream copy, Exact Transformer re-encode, closed-file validation, pending MediaStore publication and a Compose Home → Editor → Exporting → Results flow.
+- The implementation is source-complete for this half milestone, but it is not a compiled or device-validated claim. No GitHub Actions run, APK, installation or Oppo A96 test has run yet.
+- The physical Oppo A96 remains the mandatory device gate. Android 13 is recorded from the user; the exact ColorOS version/build, storage and runtime behavior still need evidence.
+- Display name `Video Splitter` and package ID `com.saturogojo.videosplitter` are **provisional**. Confirm both before release setup; release signing credentials remain outside this repository.
+
+## Integrity and privacy rules
+
+- The selected source URI is read-only. Processing is local and no upload, account, ad, watermark, paid API or paid SDK is used.
+- Fast and Exact are separate explicit paths. Fast never silently becomes Exact; keyframe-approximate boundaries are shown as warnings.
+- A temporary output is validated only after the muxer/Transformer closes it. Invalid, over-limit, failed and cancelled candidates are deleted before gallery publication.
+- Android 10+ publication uses a pending MediaStore row under `Movies/VideoSplitter/`; older Android uses the same destination folder with a FileProvider share URI.
+- The manifest intentionally has no `INTERNET` permission. No GPL implementation is copied.
 
 ## Free-usage guardrail
 
@@ -17,14 +24,12 @@ Before manually running the GitHub Actions workflow, check GitHub billing and bu
 
 ## Local web preview
 
-The preview uses only static files and does not upload or process a video. From the repository root:
+The preview uses only static files and does not upload or process a video. It remains a flow reference, not the Android implementation. From the repository root:
 
 ```bash
 python3 -m http.server 4173 --bind 0.0.0.0 --directory preview
 ```
 
-Then open `http://localhost:4173` locally. In Arena, use the live preview started for this project instead of putting `localhost` into browser-facing app code.
-
 ## Android build
 
-The sandbox does not include Java, the Android SDK or Maven access, so Android builds are designed for a free-quota, manual GitHub Actions run after the billing check. Release credentials never belong in this repository.
+The sandbox does not include Java, the Android SDK or Maven access, so no local Android build has been claimed. The committed `gradlew` wrapper declares Gradle 8.13; the manual GitHub Actions workflow is the planned compile/test/APK evidence path after the free-usage safety check. Release credentials never belong in this repository.
