@@ -8,6 +8,7 @@ reported as skipped rather than incorrectly failing the check.
 
 from pathlib import Path
 import shutil
+import struct
 import subprocess
 import sys
 import zipfile
@@ -40,7 +41,16 @@ with zipfile.ZipFile(apk) as archive:
             continue
         strict_native.append(info)
 
-        data_offset = info.header_offset + 30 + len(info.filename.encode()) + len(info.extra)
+        # AGP may put page-alignment padding in the local header only. ZipInfo.extra
+        # comes from the central directory, so use the local header's actual extra
+        # length when calculating the offset Android will map.
+        archive.fp.seek(info.header_offset)
+        local_header = archive.fp.read(30)
+        if len(local_header) != 30 or local_header[:4] != b"PK\x03\x04":
+            failures.append(f"{info.filename}: invalid ZIP local file header")
+            continue
+        name_length, extra_length = struct.unpack_from("<HH", local_header, 26)
+        data_offset = info.header_offset + 30 + name_length + extra_length
         if info.compress_type != zipfile.ZIP_STORED:
             failures.append(f"{info.filename}: native library is compressed")
         if data_offset % PAGE != 0:
