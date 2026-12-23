@@ -1,7 +1,6 @@
 name: Android half milestone checks
 
-# Manual-only until the user has checked GitHub billing and configured a hard stop.
-# This prevents an ordinary push from starting metered CI unexpectedly.
+# Manual-only so a push cannot start metered CI unexpectedly.
 on:
   workflow_dispatch:
 
@@ -19,34 +18,114 @@ jobs:
     timeout-minutes: 20
     steps:
       - name: Check out source
-        uses: actions/checkout@v4
+        uses: actions/checkout@v5
 
       - name: Set up Java
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: temurin
           java-version: '17'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install the declared Android SDK packages
+      - name: Prepare the pre-installed Android SDK
         shell: bash
         run: |
-          yes | sdkmanager --licenses >/dev/null || true
-          sdkmanager "platforms;android-36" "build-tools;36.0.0"
+          set -euo pipefail
+
+          SDK_ROOT="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          if [[ -z "$SDK_ROOT" ]]; then
+            echo "ANDROID_SDK_ROOT and ANDROID_HOME are both unset" | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+          export ANDROID_HOME="$SDK_ROOT"
+          export ANDROID_SDK_ROOT="$SDK_ROOT"
+          echo "ANDROID_HOME=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$SDK_ROOT" >> "$GITHUB_ENV"
+          echo "$SDK_ROOT/platform-tools" >> "$GITHUB_PATH"
+          echo "$SDK_ROOT/cmdline-tools/latest/bin" >> "$GITHUB_PATH"
+
+          SDKMANAGER="$SDK_ROOT/cmdline-tools/latest/bin/sdkmanager"
+          if [[ ! -x "$SDKMANAGER" ]]; then
+            echo "Expected sdkmanager was not found at $SDKMANAGER" | tee -a "$GITHUB_STEP_SUMMARY"
+            echo "Installed Android SDK directories:" | tee -a "$GITHUB_STEP_SUMMARY"
+            find "$SDK_ROOT" -maxdepth 4 -type f -name sdkmanager -print 2>&1 | tee -a "$GITHUB_STEP_SUMMARY" || true
+            exit 1
+          fi
+
+          LICENSE_LOG="$RUNNER_TEMP/android-licenses.log"
+          set +e
+          yes | "$SDKMANAGER" --licenses >"$LICENSE_LOG" 2>&1
+          LICENSE_STATUS=${PIPESTATUS[1]}
+          set -e
+          if (( LICENSE_STATUS != 0 )); then
+            {
+              echo "### Android SDK license acceptance failed (exit $LICENSE_STATUS)"
+              tail -n 120 "$LICENSE_LOG"
+            } >> "$GITHUB_STEP_SUMMARY"
+            cat "$LICENSE_LOG"
+            exit "$LICENSE_STATUS"
+          fi
+
+          SDK_LOG="$RUNNER_TEMP/android-sdk-install.log"
+          set +e
+          "$SDKMANAGER" "platforms;android-36" "build-tools;36.0.0" 2>&1 | tee "$SDK_LOG"
+          SDK_STATUS=${PIPESTATUS[0]}
+          set -e
+          if (( SDK_STATUS != 0 )); then
+            {
+              echo "### Android SDK package installation failed (exit $SDK_STATUS)"
+              tail -n 120 "$SDK_LOG"
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit "$SDK_STATUS"
+          fi
+          {
+            echo "### Android SDK"
+            echo "Using pre-installed SDK at $SDK_ROOT; required packages are available."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Verify the committed Gradle 8.13 wrapper
-        run: ./gradlew --version
+        shell: bash
+        run: |
+          set -o pipefail
+          ./gradlew --version 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Run unit tests, lint and assemble the debug APK
-        run: ./gradlew --no-daemon --console=plain :core:test :app:testDebugUnitTest :app:lintDebug :app:assembleDebug
+        shell: bash
+        run: |
+          set -o pipefail
+          GRADLE_LOG="$RUNNER_TEMP/gradle-build.log"
+          set +e
+          ./gradlew --no-daemon --console=plain \
+            :core:test \
+            :app:testDebugUnitTest \
+            :app:lintDebug \
+            :app:assembleDebug 2>&1 | tee "$GRADLE_LOG"
+          GRADLE_STATUS=${PIPESTATUS[0]}
+          set -e
+          if (( GRADLE_STATUS != 0 )); then
+            {
+              echo "### Gradle/test/lint/APK step failed (exit $GRADLE_STATUS)"
+              echo '```text'
+              tail -n 160 "$GRADLE_LOG"
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+            exit "$GRADLE_STATUS"
+          fi
+          {
+            echo "### Gradle/test/lint/APK step"
+            echo "Gradle completed successfully."
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Check project guardrails
-        run: python3 tools/check_project.py
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 tools/check_project.py 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Check APK 16 KB native-library alignment
-        run: python3 tools/check_16kb_apk.py app/build/outputs/apk/debug/app-debug.apk
+        shell: bash
+        run: |
+          set -o pipefail
+          python3 tools/check_16kb_apk.py app/build/outputs/apk/debug/app-debug.apk 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Upload short-lived debug APK
         uses: actions/upload-artifact@v4
