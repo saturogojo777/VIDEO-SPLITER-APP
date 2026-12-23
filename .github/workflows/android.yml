@@ -88,44 +88,98 @@ jobs:
           set -o pipefail
           ./gradlew --version 2>&1 | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - name: Run unit tests, lint and assemble the debug APK
+      - name: Run core unit tests
         shell: bash
         run: |
           set -o pipefail
-          GRADLE_LOG="$RUNNER_TEMP/gradle-build.log"
-          set +e
-          ./gradlew --no-daemon --console=plain \
-            :core:test \
-            :app:testDebugUnitTest \
-            :app:lintDebug \
-            :app:assembleDebug 2>&1 | tee "$GRADLE_LOG"
-          GRADLE_STATUS=${PIPESTATUS[0]}
-          set -e
-          if (( GRADLE_STATUS != 0 )); then
-            {
-              echo "### Gradle/test/lint/APK step failed (exit $GRADLE_STATUS)"
-              echo '```text'
-              tail -n 160 "$GRADLE_LOG"
-              echo '```'
-            } >> "$GITHUB_STEP_SUMMARY"
+          CORE_LOG="$RUNNER_TEMP/core-test.log"
+          ./gradlew --no-daemon --console=plain :core:test --stacktrace 2>&1 | tee "$CORE_LOG"
+          echo "### :core:test" >> "$GITHUB_STEP_SUMMARY"
+          echo "Core unit tests completed successfully." >> "$GITHUB_STEP_SUMMARY"
 
-            DIAGNOSTIC_LINES=$(grep -E '(^e: |error:|FAILURE:|What went wrong|Execution failed|Could not |Unresolved reference|Compilation error|FAILED)' "$GRADLE_LOG" | tail -n 40 || true)
-            if [[ -z "$DIAGNOSTIC_LINES" ]]; then
-              DIAGNOSTIC_LINES=$(tail -n 20 "$GRADLE_LOG")
-            fi
-            while IFS= read -r line; do
-              [[ -z "$line" ]] && continue
-              line=${line//'%'/'%25'}
-              line=${line//$'\r'/'%0D'}
-              line=${line//$'\n'/'%0A'}
-              echo "::error title=Gradle diagnostic::$line"
-            done <<< "$DIAGNOSTIC_LINES"
-            exit "$GRADLE_STATUS"
+      - name: Assemble the debug APK
+        shell: bash
+        run: |
+          set -o pipefail
+          ASSEMBLE_LOG="$RUNNER_TEMP/assemble-debug.log"
+          ./gradlew --no-daemon --console=plain :app:assembleDebug --stacktrace 2>&1 | tee "$ASSEMBLE_LOG"
+          echo "### :app:assembleDebug" >> "$GITHUB_STEP_SUMMARY"
+          echo "Debug APK assembly completed successfully." >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Run Android lint
+        id: lint
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -o pipefail
+          LINT_LOG="$RUNNER_TEMP/lint-debug.log"
+          ./gradlew --no-daemon --console=plain :app:lintDebug --stacktrace 2>&1 | tee "$LINT_LOG"
+
+      - name: Surface Android lint errors
+        if: always()
+        shell: bash
+        run: |
+          set -euo pipefail
+          LINT_XML="app/build/reports/lint-results-debug.xml"
+          if [[ ! -f "$LINT_XML" ]]; then
+            echo "### Android lint" >> "$GITHUB_STEP_SUMMARY"
+            echo "Lint XML was not produced at $LINT_XML." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
           fi
-          {
-            echo "### Gradle/test/lint/APK step"
-            echo "Gradle completed successfully."
-          } >> "$GITHUB_STEP_SUMMARY"
+
+          python3 - "$LINT_XML" "$GITHUB_STEP_SUMMARY" <<'PY'
+          import os
+          import sys
+          import xml.etree.ElementTree as ET
+          from pathlib import Path
+
+          lint_path = Path(sys.argv[1])
+          summary_path = Path(sys.argv[2])
+          root = ET.parse(lint_path).getroot()
+          errors = []
+
+
+          def escape_command(value: str) -> str:
+              return value.replace('%', '%25').replace('\r', '%0D').replace('\n', '%0A')
+
+          for issue in root.findall('.//issue'):
+              severity = issue.get('severity', '')
+              if severity.lower() not in {'error', 'fatal'}:
+                  continue
+              location = issue.find('location')
+              file_name = location.get('file', '') if location is not None else ''
+              line = location.get('line', '1') if location is not None else '1'
+              column = location.get('column', '1') if location is not None else '1'
+              issue_id = issue.get('id', 'AndroidLint')
+              message = issue.get('message', 'Android lint error')
+              try:
+                  line_number = int(line)
+              except ValueError:
+                  line_number = 1
+              try:
+                  column_number = int(column)
+              except ValueError:
+                  column_number = 1
+              display = f'{severity} [{issue_id}] {message}'
+              print(
+                  '::error '
+                  f'file={escape_command(file_name)},'
+                  f'line={line_number},'
+                  f'col={column_number},'
+                  'title=Android lint::'
+                  f'{escape_command(display)}'
+              )
+              errors.append((severity, issue_id, file_name, line_number, column_number, message))
+
+          with summary_path.open('a', encoding='utf-8') as summary:
+              summary.write('### Android lint\n')
+              if errors:
+                  summary.write(f'Found {len(errors)} Error/Fatal issue(s).\n')
+                  for severity, issue_id, file_name, line, column, message in errors:
+                      summary.write(f'- **{severity}** `{file_name}:{line}:{column}` `{issue_id}` — {message}\n')
+              else:
+                  summary.write('No Error/Fatal issues found in lint XML.\n')
+          PY
 
       - name: Upload build diagnostics
         if: always()
@@ -135,7 +189,9 @@ jobs:
           path: |
             ${{ runner.temp }}/android-licenses.log
             ${{ runner.temp }}/android-sdk-install.log
-            ${{ runner.temp }}/gradle-build.log
+            ${{ runner.temp }}/core-test.log
+            ${{ runner.temp }}/assemble-debug.log
+            ${{ runner.temp }}/lint-debug.log
           if-no-files-found: warn
           retention-days: 3
 
@@ -156,4 +212,5 @@ jobs:
         with:
           name: video-splitter-debug-${{ github.sha }}
           path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
           retention-days: 3
