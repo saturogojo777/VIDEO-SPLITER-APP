@@ -99,7 +99,7 @@ class FastStreamCopyExporter(private val context: Context) {
                             0,
                             sampleSize,
                             normalizedPtsUs,
-                            extractor.sampleFlags,
+                            toMuxerFlags(extractor.sampleFlags),
                         )
                         muxerInstance.writeSampleData(outputTrackBySourceTrack.getValue(sampleTrack), buffer, bufferInfo)
                         writtenSamples += 1
@@ -119,6 +119,20 @@ class FastStreamCopyExporter(private val context: Context) {
             extractor.release()
         }
         return assessment
+    }
+
+    private fun toMuxerFlags(sampleFlags: Int): Int {
+        require(sampleFlags and MediaExtractor.SAMPLE_FLAG_ENCRYPTED == 0) {
+            "Fast copy does not support encrypted samples"
+        }
+        var muxerFlags = 0
+        if (sampleFlags and MediaExtractor.SAMPLE_FLAG_SYNC != 0) {
+            muxerFlags = muxerFlags or MediaCodec.BUFFER_FLAG_KEY_FRAME
+        }
+        if (sampleFlags and MediaExtractor.SAMPLE_FLAG_PARTIAL_FRAME != 0) {
+            muxerFlags = muxerFlags or MediaCodec.BUFFER_FLAG_PARTIAL_FRAME
+        }
+        return muxerFlags
     }
 
     private fun findSafeStartMs(uri: Uri, part: ExportPart): Long {

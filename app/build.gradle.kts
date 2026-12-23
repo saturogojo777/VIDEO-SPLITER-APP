@@ -42,6 +42,10 @@ android {
     }
 
     packaging {
+        jniLibs {
+            // Compressed native libraries are extracted by Android and avoid a zip/ELF page-size mismatch.
+            useLegacyPackaging = true
+        }
         resources {
             excludes += "/META-INF/{AL2.0,LGPL2.1}"
         }
