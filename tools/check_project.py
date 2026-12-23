@@ -29,4 +29,4 @@ if failures:
         print(f"- {failure}")
     sys.exit(1)
 
-print("M0 project guardrails passed: no INTERNET permission, minSdk 26, targetSdk 36, no signing files.")
+print("Project guardrails passed: no INTERNET permission, minSdk 26, targetSdk 36, no signing files.")

@@ -260,6 +260,7 @@ private fun VideoSplitterApp() {
 
     fun retryPart(failedPart: FailedClip) {
         val uri = selectedUri ?: return
+        errorMessage = null
         val request = ExportRequest(
             sourceUri = uri,
             sourceName = metadata?.displayName ?: "video",
@@ -321,7 +322,7 @@ private fun VideoSplitterApp() {
             TopAppBar(
                 title = { Text("Video Splitter") },
                 navigationIcon = {
-                    if (screen != AppScreen.HOME) {
+                    if (screen != AppScreen.HOME && screen != AppScreen.EXPORTING) {
                         TextButton(onClick = {
                             engine.cancel()
                             screen = AppScreen.HOME
