@@ -6,6 +6,7 @@ import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaMuxer
 import android.net.Uri
+import android.os.Build
 import androidx.annotation.OptIn
 import androidx.media3.common.MimeTypes
 import androidx.media3.common.util.UnstableApi
@@ -103,7 +104,11 @@ class FastStreamCopyExporter(private val context: Context) {
                 if (sampleTrack < 0 || sampleTimeUs < 0 || sampleTimeUs >= endUs) break
 
                 if (sampleTimeUs >= safeStartMs * 1_000L && sampleTrack in outputTrackBySourceTrack) {
-                    val expectedSampleSize = extractor.sampleSize
+                    val expectedSampleSize = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.P) {
+                        extractor.sampleSize
+                    } else {
+                        -1L
+                    }
                     if (expectedSampleSize > buffer.capacity().toLong()) {
                         require(expectedSampleSize <= Int.MAX_VALUE) { "Sample is too large to copy safely" }
                         buffer = ByteBuffer.allocateDirect(expectedSampleSize.toInt())
