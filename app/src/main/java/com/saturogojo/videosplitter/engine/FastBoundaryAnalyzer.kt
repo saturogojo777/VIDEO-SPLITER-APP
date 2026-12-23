@@ -39,23 +39,28 @@ object FastBoundaryAnalyzer {
 
             extractor.selectTrack(videoTrack)
             return parts.map { part ->
-                if (part.rangeStartMs == 0L) {
-                    FastBoundaryAssessment(part.index, 0L, 0L, null)
+                val safeStartMs = if (part.rangeStartMs == 0L) {
+                    0L
                 } else {
                     extractor.seekTo(part.rangeStartMs * 1_000L, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
                     val safeStartUs = extractor.sampleTime
-                    val safeStartMs = if (safeStartUs >= 0) safeStartUs / 1_000L else part.rangeStartMs
-                    FastBoundaryAssessment(
-                        partIndex = part.index,
-                        requestedStartMs = part.rangeStartMs,
-                        safeStartMs = safeStartMs,
-                        warning = if (safeStartMs < part.rangeStartMs) {
-                            "Fast starts at the previous keyframe (${formatBoundary(safeStartMs)}), so this part may begin early. Exact can seek closer."
-                        } else {
-                            null
-                        },
-                    )
+                    if (safeStartUs >= 0) safeStartUs / 1_000L else part.rangeStartMs
                 }
+                val safeEndMs = minOf(part.rangeEndMs, safeStartMs + part.maxDurationMs)
+                val warnings = buildList {
+                    if (safeStartMs < part.rangeStartMs) {
+                        add("Fast starts at the previous keyframe (${formatBoundary(safeStartMs)}), so this part may begin early. Exact can seek closer.")
+                    }
+                    if (safeEndMs < part.rangeEndMs) {
+                        add("Fast caps the end at ${formatBoundary(safeEndMs)} to keep the hard maximum.")
+                    }
+                }
+                FastBoundaryAssessment(
+                    partIndex = part.index,
+                    requestedStartMs = part.rangeStartMs,
+                    safeStartMs = safeStartMs,
+                    warning = warnings.takeIf { it.isNotEmpty() }?.joinToString(" "),
+                )
             }
         } catch (error: Exception) {
             throw IOException("Could not inspect Fast keyframe boundaries", error)

@@ -6,6 +6,18 @@ import kotlin.test.assertFailsWith
 
 class SplitPlanningTest {
     @Test
+    fun `video shorter than preset remains one complete part`() {
+        val parts = SplitPlanner.splitByPreset(
+            sourceName = "short.mp4",
+            sourceDurationMs = 8_000L,
+            preset = DurationPreset.SECONDS_30,
+        )
+
+        assertEquals(1, parts.size)
+        assertEquals(TimeRangeMs(0L, 8_000L), parts.single().range)
+    }
+
+    @Test
     fun `duration presets create deterministic parts including final remainder`() {
         val expectedDurations = listOf(15_000L, 30_000L, 60_000L, 90_000L)
         val presets = listOf(
@@ -86,6 +98,14 @@ class SplitPlanningTest {
     }
 
     @Test
+    fun `filename sanitization removes path and unsafe characters`() {
+        assertEquals(
+            "holiday _ cut _ 01_part_01.mp4",
+            SplitPlanner.deterministicPartFileName("/storage/holiday : cut ? 01.MOV", 1, ".MP4"),
+        )
+    }
+
+    @Test
     fun `file names normalize extension and pad part index`() {
         assertEquals(
             "clip_part_01.mp4",
@@ -110,6 +130,12 @@ class SplitPlanningTest {
         }
         assertFailsWith<IllegalArgumentException> {
             SplitPlanner.trim("clip.mp4", 10_000L, 1_000L, 11_000L)
+        }
+        assertFailsWith<IllegalArgumentException> {
+            SplitPlanner.trim("clip.mp4", 10_000L, 4_000L, 4_000L)
+        }
+        assertFailsWith<IllegalArgumentException> {
+            SplitPlanner.trim("clip.mp4", 10_000L, -1L, 4_000L)
         }
     }
 }
