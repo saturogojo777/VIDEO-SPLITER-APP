@@ -35,7 +35,7 @@ object FastBoundaryAnalyzer {
             }
 
             extractor.selectTrack(videoTrack)
-            parts.map { part ->
+            return parts.map { part ->
                 if (part.rangeStartMs == 0L) {
                     FastBoundaryAssessment(part.index, 0L, 0L, null)
                 } else {
