@@ -1,7 +1,7 @@
 package com.saturogojo.videosplitter.core
 
 /**
- * Small, dependency-free values shared by the first Android shell and future planner.
+ * Small, dependency-free values shared by the first Android build and the future planner.
  *
  * The package id and display name are provisional until the user confirms the release identity.
  */
@@ -14,9 +14,10 @@ object BuildDefaults {
     const val whatsappStatusMaximumSeconds = 90L
 }
 
-/** The product stage shown by the M0 shell; this is not an implementation claim. */
+/** The product stage shown by the Android build; this is not a device-validation claim. */
 enum class ProductStage {
     M0_SHELL,
+    HALF_MILESTONE,
     M1_ENGINE_TRIAL,
     V1,
 }
