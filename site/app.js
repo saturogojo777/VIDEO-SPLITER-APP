@@ -56,6 +56,7 @@ function showError(msg, retryExact = false) {
   $('#error-retry-exact').classList.toggle('hidden', !retryExact);
 }
 function clearError() {
+  $('#error-text').textContent = '';
   $('#error-banner').classList.add('hidden');
   $('#error-retry-exact').classList.add('hidden');
 }
@@ -142,8 +143,6 @@ async function loadEngine() {
   $('#upload-bar').style.width = '12%';
   $('#upload-pct').textContent = '12%';
   const { FFmpeg } = await import('./vendor/ffmpeg/index.js');
-  const util = await import('./vendor/ffmpeg/utils.js');
-  state.util = util;
   const ffmpeg = new FFmpeg();
   ffmpeg.on('progress', ({ progress }) => {
     if (!state.active) return;
@@ -323,7 +322,7 @@ async function exportParts(onlyIndexes = null) {
     const ffmpeg = await loadEngine();
     state.message = 'Loading video into ffmpeg.wasm…';
     renderExport();
-    await ffmpeg.writeFile(state.inputName, await state.util.fetchFile(state.file));
+    await ffmpeg.writeFile(state.inputName, new Uint8Array(await state.file.arrayBuffer()));
 
     for (let i = 0; i < targets.length; i += 1) {
       if (state.cancelled) break;
@@ -339,11 +338,11 @@ async function exportParts(onlyIndexes = null) {
       const duration = Math.max(0.1, part.end - part.start);
       const args = ['-hide_banner', '-loglevel', 'info', '-y'];
       if (part.start > 0) args.push('-ss', part.start.toFixed(3));
-      args.push('-i', state.inputName, '-t', duration.toFixed(3));
+      // Conservative 0.04s margin keeps AAC tails/B-frames inside the hard limit.
+      args.push('-i', state.inputName, '-t', Math.max(0.1, duration - 0.04).toFixed(3));
       if (state.mode === 'fast') {
         args.push('-c', 'copy', '-shortest', '-movflags', '+faststart', outName);
       } else {
-        args[args.indexOf('-t') + 1] = Math.max(0.1, duration - 0.04).toFixed(3);
         args.push('-c:v', 'libx264', '-preset', 'ultrafast', '-crf', '22',
           '-pix_fmt', 'yuv420p', '-c:a', 'aac', '-b:a', '128k',
           '-movflags', '+faststart', '-avoid_negative_ts', 'make_zero', outName);
