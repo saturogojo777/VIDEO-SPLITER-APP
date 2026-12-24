@@ -24,3 +24,6 @@ preview/.cache/
 # OS files
 .DS_Store
 Thumbs.db
+
+# Downloaded UI/UX research inputs (kept outside Git)
+/google_drive/
