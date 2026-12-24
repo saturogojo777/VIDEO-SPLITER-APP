@@ -2,7 +2,10 @@
   "version": 2,
   "cleanUrls": true,
   "rewrites": [
-    { "source": "/", "destination": "/preview/" },
-    { "source": "/(.*)", "destination": "/preview/$1" }
+    { "source": "/", "destination": "/preview/index.html" },
+    { "source": "/flagship-demo.html", "destination": "/preview/flagship-demo.html" },
+    { "source": "/manifest.webmanifest", "destination": "/preview/manifest.webmanifest" },
+    { "source": "/sw.js", "destination": "/preview/sw.js" },
+    { "source": "/icons/:path*", "destination": "/preview/icons/:path*" }
   ]
 }

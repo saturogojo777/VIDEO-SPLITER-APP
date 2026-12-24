@@ -1,17 +1,17 @@
 {
-  "name": "VYLO Studio — mobile video editor",
-  "short_name": "VYLO Studio",
-  "description": "A focused, local-first video editor workspace.",
+  "name": "Cutline — Black & White offline video toolkit",
+  "short_name": "Cutline",
+  "description": "A premium local-first video toolkit UI demo.",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
-  "orientation": "portrait-primary",
-  "background_color": "#08070d",
-  "theme_color": "#7c5cff",
+  "orientation": "any",
+  "background_color": "#0A0A0A",
+  "theme_color": "#0A0A0A",
   "categories": ["video", "multimedia", "productivity"],
   "icons": [
     {
-      "src": "./icons/vylo-mark.svg",
+      "src": "./icons/cutline-mark.svg",
       "sizes": "any",
       "type": "image/svg+xml",
       "purpose": "any maskable"
