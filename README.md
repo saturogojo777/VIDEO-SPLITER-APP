@@ -22,7 +22,11 @@ Offline Android video splitter and trimmer, now at the approved first testable h
 
 Before manually running the GitHub Actions workflow, check GitHub billing and budgets and ensure the hard-stop/no-charge settings from [`research/ROADMAP_AND_TEST_PLAN.md`](research/ROADMAP_AND_TEST_PLAN.md) are in place. The workflow is intentionally `workflow_dispatch`-only so a push cannot start paid or metered work unexpectedly.
 
-## Working website (real video splitting)
+## Live website (Vercel, 100% in-browser)
+
+`site/` is the deployed static Vercel app at **https://video-spliter-app-preview.vercel.app/** (project root `site`, build `npm run build`, output `dist`). Splitting runs entirely in the browser with `@ffmpeg/ffmpeg` + `@ffmpeg/core` (`ffmpeg.wasm`, ESM core loaded from the same origin): no video is uploaded, no server stores media, no ads/watermarks/third-party APIs. Duration / Equal / Trim, explicit Fast (`-c copy -shortest`) and Exact (`libx264`/`aac`) modes, closed-file duration validation, honest keyframe warnings, selective Exact retry, safe cancel, inline preview, share/download and store-only ZIP are all live. Browser E2E passed in Chromium on the deployed build (`31271df`), with only same-origin requests.
+
+## Working website (local Python + native ffmpeg)
 
 `web/server.py` serves a **functional local web app** (not a simulated demo). Pick a video, probe it with ffmpeg, split by duration / equal parts / trim in explicit **Fast** (stream copy) or **Exact** (H.264/AAC re-encode) mode, watch real progress, cancel safely, preview, and download parts or a ZIP. Every closed file is validated against the hard maximum before download. Files are deleted on request or after 30 minutes idle.
 
