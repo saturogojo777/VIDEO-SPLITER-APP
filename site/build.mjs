@@ -14,8 +14,9 @@ for (const file of ["index.html", "styles.css", "app.js"]) {
 }
 await cp(path.join(site, "node_modules/@ffmpeg/ffmpeg/dist/esm"), path.join(dist, "vendor/ffmpeg"), { recursive: true });
 await mkdir(path.join(dist, "vendor/core"), { recursive: true });
+// ESM core exports `default`, so @ffmpeg/ffmpeg's module worker can `import()` it.
 await copyFile(
-  path.join(site, "node_modules/@ffmpeg/core/dist/umd/ffmpeg-core.js"),
+  path.join(site, "node_modules/@ffmpeg/core/dist/esm/ffmpeg-core.js"),
   path.join(dist, "vendor/core/ffmpeg-core.js"),
 );
 await copyFile(

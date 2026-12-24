@@ -156,11 +156,17 @@ async function loadEngine() {
     state.logs.push(message);
     if (state.logs.length > 250) state.logs.shift();
   });
-  const coreURL = await util.toBlobURL('./vendor/core/ffmpeg-core.js', 'text/javascript');
-  const wasmURL = await util.toBlobURL('./vendor/core/ffmpeg-core.wasm', 'application/wasm');
+  // Absolute same-origin URLs: the ESM core is loaded by import() inside the
+  // module worker, and its _locateFile() uses the absolute wasmURL directly.
+  const coreURL = new URL('./vendor/core/ffmpeg-core.js', document.baseURI).href;
+  const wasmURL = new URL('./vendor/core/ffmpeg-core.wasm', document.baseURI).href;
   $('#upload-bar').style.width = '72%';
   $('#upload-pct').textContent = '72%';
-  await ffmpeg.load({ coreURL, wasmURL });
+  try {
+    await ffmpeg.load({ coreURL, wasmURL });
+  } catch (err) {
+    throw new Error(`Could not load ffmpeg.wasm (${err.message || err}). Reload and try again.`);
+  }
   $('#upload-box').classList.add('hidden');
   $('#health-chip').textContent = 'ffmpeg.wasm ready · 100% offline';
   state.engine = ffmpeg;
@@ -380,7 +386,7 @@ async function exportParts(onlyIndexes = null) {
   } finally {
     state.active = false;
     state.progress = state.cancelled ? state.progress : 1;
-    state.message = state.cancelled ? 'Canceled safely'
+    state.message = state.cancelled ? 'Canceled safely · validated parts kept'
       : `${state.results.filter((r) => r.status === 'done').length} part(s) validated and ready`;
     renderExport();
     const failed = state.results.filter((r) => r.status === 'failed');
