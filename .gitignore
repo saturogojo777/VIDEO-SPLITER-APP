@@ -21,6 +21,14 @@ keystore.properties
 preview/node_modules/
 preview/.cache/
 
+# Vercel static site build output and npm packages
+site/node_modules/
+site/dist/
+site/vendor/
+
 # OS files
 .DS_Store
 Thumbs.db
+
+__pycache__/
+*.pyc

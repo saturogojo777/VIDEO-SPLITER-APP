@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Video Splitter — a real working local web tool to split and trim videos offline from your own machine. Fast stream copy or Exact re-encode, with closed-file validation.">
+  <meta name="theme-color" content="#071026">
+  <title>Video Splitter · Working Video Tool</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+<svg class="svg-sprite" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+  <symbol id="i-play" viewBox="0 0 24 24"><path d="M8 5.5v13l11-6.5L8 5.5z" fill="currentColor"/></symbol>
+  <symbol id="i-shield" viewBox="0 0 24 24"><path d="M12 2.6 4.5 5.8v5.6c0 4.7 3 8.9 7.5 10.4 4.5-1.5 7.5-5.7 7.5-10.4V5.8L12 2.6z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="m8.8 12 2.2 2.2 4.3-4.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-noads" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.8"/><path d="m6 6 12 12" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-nowmark" viewBox="0 0 24 24"><path d="M12 3c2.5 3.4 5 6.4 5 10a5 5 0 0 1-10 0c0-3.6 2.5-6.6 5-10z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M6 18 18 6" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></symbol>
+  <symbol id="i-bolt" viewBox="0 0 24 24"><path d="M13.4 2.5 5.6 13h5.2l-.8 8.5L18.4 11h-5.2l.2-8.5z" fill="currentColor"/></symbol>
+  <symbol id="i-spark" viewBox="0 0 24 24"><path d="m12 2 1.9 6.1L20 10l-6.1 1.9L12 18l-1.9-6.1L4 10l6.1-1.9L12 2z" fill="currentColor"/></symbol>
+  <symbol id="i-split" viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="3" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 4v16" stroke="currentColor" stroke-width="1.7" stroke-dasharray="2.5 2.5"/><path d="M7 10h3M14 10h3M7 14h3M14 14h3" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-trim" viewBox="0 0 24 24"><path d="M4 7h16M4 17h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/><path d="M7 7v10M17 7v10" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><path d="M9.5 12h5" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></symbol>
+  <symbol id="i-equal" viewBox="0 0 24 24"><rect x="3" y="5" width="5" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="9.5" y="5" width="5" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/><rect x="16" y="5" width="5" height="14" rx="1.5" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M12 7v5l3.5 2" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-file" viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6V3z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3v4h4" fill="none" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24"><path d="m5 12.5 4.5 4.5L19 7" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-share" viewBox="0 0 24 24"><circle cx="18" cy="5.5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="6" cy="12" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="18" cy="18.5" r="2.2" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m8 11 8-4.3M8 13l8 4.3" stroke="currentColor" stroke-width="1.7"/></symbol>
+  <symbol id="i-download" viewBox="0 0 24 24"><path d="M12 3v12m0 0 4.5-4.5M12 15l-4.5-4.5M4 19h16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-lock" viewBox="0 0 24 24"><rect x="5" y="10.5" width="14" height="10" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></symbol>
+  <symbol id="i-warn" viewBox="0 0 24 24"><path d="M12 3.5 2.8 19.5h18.4L12 3.5z" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 9.5v4.5M12 17h.01" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></symbol>
+  <symbol id="i-upload" viewBox="0 0 24 24"><path d="M12 17V5m0 0L7.5 9.5M12 5l4.5 4.5M4 18.5h16" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-trash" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+  <symbol id="i-next" viewBox="0 0 24 24"><path d="M9 5l7 7-7 7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></symbol>
+</svg>
+
+<div class="shell">
+  <header class="hero-bar">
+    <div class="brand-lockup">
+      <div class="app-icon" aria-hidden="true">
+        <span class="app-icon-film"></span>
+        <svg class="app-icon-play"><use href="#i-play"/></svg>
+        <span class="app-icon-split"></span>
+      </div>
+      <div class="brand-text">
+        <h1>Video <span>Splitter</span></h1>
+        <p>Split · Trim · Share — Working Web Tool</p>
+      </div>
+    </div>
+    <div class="hero-divider" aria-hidden="true"></div>
+    <ul class="trust-badges" aria-label="Guarantees">
+      <li><span class="badge-icon"><svg><use href="#i-shield"/></svg></span><strong>100%<br>Local</strong></li>
+      <li><span class="badge-icon"><svg><use href="#i-noads"/></svg></span><strong>No Ads</strong></li>
+      <li><span class="badge-icon"><svg><use href="#i-nowmark"/></svg></span><strong>No<br>Watermark</strong></li>
+      <li><span class="badge-icon"><svg><use href="#i-bolt"/></svg></span><strong>Fast &amp;<br>Exact</strong></li>
+    </ul>
+    <nav class="hero-nav"><a href="/showcase.html">Design showcase</a><span id="health-chip" class="health-chip">checking engine…</span></nav>
+  </header>
+
+  <div class="notice-strip">
+    <svg><use href="#i-lock"/></svg>
+    <span><strong>Real processing, no cloud.</strong> Your file is sent only to this local app server, split with ffmpeg, validated after the muxer closes, and deleted after 30 minutes idle or when you press <em>Delete files</em>. Nothing is uploaded to a third party.</span>
+  </div>
+
+  <main class="workspace-layout">
+    <section class="workspace" aria-label="Video splitter workspace">
+      <div class="stepper" id="stepper">
+        <button class="step active" type="button" data-goto="1"><b>1</b><span>Choose Video</span></button><i></i>
+        <button class="step" type="button" data-goto="2"><b>2</b><span>Configure</span></button><i></i>
+        <button class="step" type="button" data-goto="3"><b>3</b><span>Export</span></button><i></i>
+        <button class="step" type="button" data-goto="4"><b>4</b><span>Results</span></button>
+      </div>
+
+      <div id="error-banner" class="error-banner hidden" role="alert">
+        <svg><use href="#i-warn"/></svg><span id="error-text"></span>
+        <button id="error-retry-exact" class="btn btn-mini hidden" type="button">Retry failed in Exact</button>
+      </div>
+
+      <!-- STEP 1: SOURCE -->
+      <div class="panel" id="panel-1">
+        <div class="dropzone" id="dropzone" tabindex="0" role="button" aria-label="Choose or drop a video file">
+          <span class="drop-ico"><svg><use href="#i-upload"/></svg></span>
+          <h2>Drop your video here</h2>
+          <p>or click to browse · MP4, MOV, MKV, WebM, AVI, 3GP · up to <span id="max-mb">500</span> MB</p>
+          <button class="btn btn-primary" type="button" id="choose-btn">Choose Video</button>
+          <input type="file" id="file-input" accept="video/*,.mp4,.mov,.mkv,.webm,.m4v,.avi,.3gp" hidden>
+        </div>
+        <div class="upload-progress hidden" id="upload-box">
+          <div class="upload-row"><strong id="upload-label">Reading video…</strong><span id="upload-pct">0%</span></div>
+          <div class="bar"><div id="upload-bar"></div></div>
+        </div>
+        <div class="source-card hidden" id="source-card">
+          <div class="source-video"><video id="source-player" controls playsinline preload="metadata"></video></div>
+          <div class="source-details">
+            <p class="mini-heading">Probe result</p>
+            <h3 id="source-name">—</h3>
+            <div class="meta-grid" id="source-meta"></div>
+            <div class="source-actions">
+              <button class="btn btn-primary" type="button" data-goto="2">Continue to Editor <svg><use href="#i-next"/></svg></button>
+              <button class="btn btn-ghost" type="button" id="change-video">Change Video</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2: CONFIGURE -->
+      <div class="panel hidden" id="panel-2">
+        <div class="panel-head"><h2>Configure split</h2><p>Plan exact ranges and see honest Fast warnings before any file is written.</p></div>
+
+        <div class="segmented" role="group" aria-label="Split method">
+          <button class="seg active" type="button" data-plan="duration"><svg><use href="#i-clock"/></svg> By Duration</button>
+          <button class="seg" type="button" data-plan="equal"><svg><use href="#i-equal"/></svg> Equal Parts</button>
+          <button class="seg" type="button" data-plan="trim"><svg><use href="#i-trim"/></svg> Trim</button>
+        </div>
+
+        <div id="config-duration" class="config-block">
+          <p class="field-label">Choose Duration</p>
+          <div class="chip-row" role="group" aria-label="Duration presets">
+            <button class="chip" type="button" data-seconds="15">15s</button>
+            <button class="chip" type="button" data-seconds="30">30s</button>
+            <button class="chip active" type="button" data-seconds="60">60s</button>
+            <button class="chip" type="button" data-seconds="90">90s <em>Status</em></button>
+          </div>
+          <label class="custom-row"><svg><use href="#i-clock"/></svg><span>Custom duration</span>
+            <input id="custom-seconds" type="number" min="1" max="3600" step="1" value="60" aria-label="Custom duration in seconds"><small>SEC</small>
+          </label>
+        </div>
+
+        <div id="config-equal" class="config-block hidden">
+          <p class="field-label">Equal Parts</p>
+          <div class="stepper-row"><button class="btn btn-ghost" type="button" id="parts-minus">−</button><strong id="parts-label">3 Parts</strong><button class="btn btn-ghost" type="button" id="parts-plus">+</button></div>
+        </div>
+
+        <div id="config-trim" class="config-block hidden">
+          <p class="field-label">Trim Range (seconds)</p>
+          <div class="trim-inputs">
+            <label>Start <input id="trim-start" type="number" min="0" step="0.1" value="0"></label>
+            <label>End <input id="trim-end" type="number" min="0.1" step="0.1" value="15"></label>
+          </div>
+        </div>
+
+        <p class="field-label">Export Mode</p>
+        <div class="mode-grid">
+          <button class="mode-card active" type="button" data-mode="fast">
+            <span class="mode-head"><span class="mode-ico blue"><svg><use href="#i-bolt"/></svg></span><strong>Fast <em>Recommended</em></strong></span>
+            <small>Copies original encoded tracks. Keyframe-safe, quick, zero quality loss — may fail on tricky codecs or audio tails.</small>
+          </button>
+          <button class="mode-card" type="button" data-mode="exact">
+            <span class="mode-head"><span class="mode-ico purple"><svg><use href="#i-spark"/></svg></span><strong>Exact <em>Precise</em></strong></span>
+            <small>Re-encodes with H.264/AAC. Cuts closer to your time and handles more codecs — slower and may change size/quality.</small>
+          </button>
+        </div>
+
+        <div class="planned-head"><p class="field-label">Preview Parts (<span id="planned-count">0</span>)</p><span id="plan-summary" class="plan-summary"></span></div>
+        <div id="planned-list" class="parts-list"></div>
+        <div class="config-actions">
+          <button class="btn btn-primary btn-lg" type="button" id="start-export">Export Parts <svg><use href="#i-split"/></svg></button>
+          <button class="btn btn-ghost" type="button" data-goto="1">← Change Video</button>
+        </div>
+      </div>
+
+      <!-- STEP 3: EXPORT -->
+      <div class="panel hidden" id="panel-3">
+        <div class="export-view">
+          <div class="progress-ring">
+            <svg viewBox="0 0 120 120" aria-hidden="true">
+              <defs><linearGradient id="ringGrad" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" stop-color="#5ce1ff"/><stop offset="55%" stop-color="#2e8bff"/><stop offset="100%" stop-color="#8a5cff"/></linearGradient></defs>
+              <circle class="ring-track" cx="60" cy="60" r="51"/>
+              <circle class="ring-value" id="ring-arc" cx="60" cy="60" r="51" stroke="url(#ringGrad)"/>
+            </svg>
+            <strong id="ring-pct">0%</strong>
+          </div>
+          <h2 id="export-message">Preparing export…</h2>
+          <p id="export-sub" class="muted">Real ffmpeg processing · closed-file validation before download</p>
+          <div class="bar export-bar"><div id="export-bar"></div></div>
+          <div id="export-parts" class="export-parts"></div>
+          <button class="btn btn-outline" type="button" id="cancel-export">Cancel Safely</button>
+        </div>
+      </div>
+
+      <!-- STEP 4: RESULTS -->
+      <div class="panel hidden" id="panel-4">
+        <div class="results-hero"><span class="round-ok big"><svg><use href="#i-check"/></svg></span><div><h2 id="results-title">Split Completed!</h2><p id="results-sub">Validated parts are ready to play or download.</p></div></div>
+        <div id="results-actions" class="results-actions">
+          <a class="btn btn-primary" id="zip-btn" href="#" download><svg><use href="#i-download"/></svg> Download All (.zip)</a>
+          <button class="btn btn-ghost" type="button" id="delete-job"><svg><use href="#i-trash"/></svg> Delete files from server</button>
+          <button class="btn btn-ghost" type="button" id="new-video">Split another video</button>
+        </div>
+        <div id="results-list" class="results-list"></div>
+      </div>
+    </section>
+
+    <aside class="aside">
+      <div class="aside-card">
+        <p class="mini-heading">How it works</p>
+        <ol class="how-list">
+          <li><b>Pick locally</b><span>Your file goes only to this app's local server.</span></li>
+          <li><b>Plan ranges</b><span>Duration presets, equal parts or a single trim.</span></li>
+          <li><b>Fast or Exact</b><span>Stream copy or H.264/AAC re-encode — never a silent switch.</span></li>
+          <li><b>Validate &amp; download</b><span>Every closed file is probed against the hard maximum.</span></li>
+        </ol>
+      </div>
+      <div class="aside-card">
+        <p class="mini-heading">Fast vs Exact</p>
+        <div class="compare-row"><span class="tag blue">Fast</span><p>Copies encoded bits. Fastest and lossless, but starts at keyframes and can reject layouts with audio tails.</p></div>
+        <div class="compare-row"><span class="tag purple">Exact</span><p>Decodes and re-encodes. Precise boundaries and wide codec support; slower and lossy.</p></div>
+      </div>
+      <div class="aside-card">
+        <p class="mini-heading">Privacy &amp; engine</p>
+        <p class="aside-note">No account, ads, analytics, watermark or third-party API. Temporary files are removed on request or after 30 minutes idle.</p>
+        <p id="engine-line" class="engine-line">Engine: checking…</p>
+      </div>
+    </aside>
+  </main>
+
+  <footer class="footer">
+    <span><svg><use href="#i-shield"/></svg> Local processing</span>
+    <span><svg><use href="#i-check"/></svg> Hard-bound validated</span>
+    <span><svg><use href="#i-bolt"/></svg> Fast &amp; Exact</span>
+    <a href="/showcase.html">View 10-screen design showcase →</a>
+  </footer>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

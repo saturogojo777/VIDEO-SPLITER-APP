@@ -22,9 +22,20 @@ Offline Android video splitter and trimmer, now at the approved first testable h
 
 Before manually running the GitHub Actions workflow, check GitHub billing and budgets and ensure the hard-stop/no-charge settings from [`research/ROADMAP_AND_TEST_PLAN.md`](research/ROADMAP_AND_TEST_PLAN.md) are in place. The workflow is intentionally `workflow_dispatch`-only so a push cannot start paid or metered work unexpectedly.
 
-## Local web preview
+## Working website (real video splitting)
 
-The preview uses only static files and does not upload or process a video. It remains a flow reference, not the Android implementation. From the repository root:
+`web/server.py` serves a **functional local web app** (not a simulated demo). Pick a video, probe it with ffmpeg, split by duration / equal parts / trim in explicit **Fast** (stream copy) or **Exact** (H.264/AAC re-encode) mode, watch real progress, cancel safely, preview, and download parts or a ZIP. Every closed file is validated against the hard maximum before download. Files are deleted on request or after 30 minutes idle.
+
+```bash
+pip install -r web/requirements.txt
+python3 web/server.py            # http://localhost:4173  ·  /showcase.html = design showcase
+```
+
+See [`web/README.md`](web/README.md) for endpoints, environment variables and privacy details. This server is a separate local tool; the Android app itself remains offline with no `INTERNET` permission.
+
+## Local web preview (static design showcase)
+
+The `preview/` showcase uses only static files and does not upload or process a video. It remains a flow reference, not the Android implementation. From the repository root:
 
 ```bash
 python3 -m http.server 4173 --bind 0.0.0.0 --directory preview
