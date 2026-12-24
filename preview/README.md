@@ -25,4 +25,4 @@ python3 -m http.server 4173 --bind 0.0.0.0 --directory preview
 
 Open `http://localhost:4173/`. The standalone `VIDEO-SPLITER-APP_CLICKABLE_PROTOTYPE.html` contains the same HTML, CSS, and JavaScript inline for offline review. Keep it synchronized with `index.html`, `styles.css`, and `app.js` when changing the preview.
 
-The repository-root `vercel.json` rewrites the Vercel root to this directory for a static deployment; it does not add a backend or processing service.
+The repository-root `index.html` is a tiny root gateway to `/preview/`, while `vercel.json` rewrites static asset paths into this directory for Vercel. Together they keep the public Vercel root working without adding a backend or processing service.
