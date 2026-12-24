@@ -1,0 +1,20 @@
+{
+  "name": "Cutline — Black & White offline video toolkit",
+  "short_name": "Cutline",
+  "description": "A premium local-first video toolkit UI demo.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#0A0A0A",
+  "theme_color": "#0A0A0A",
+  "categories": ["video", "multimedia", "productivity"],
+  "icons": [
+    {
+      "src": "./icons/cutline-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

@@ -1,0 +1,699 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0A0A0A">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/cutline-mark.svg" type="image/svg+xml">
+  <meta name="description" content="Cutline — a premium black and white offline video toolkit UI demo.">
+  <title>Cutline · Black &amp; White offline video toolkit</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0A0A0A;
+      --bg-raised: #101010;
+      --surface: #141414;
+      --surface-2: #1C1C1C;
+      --surface-3: #262626;
+      --line: #262626;
+      --line-strong: #3D3D3D;
+      --text: #FAFAFA;
+      --text-2: #A3A3A3;
+      --text-3: #737373;
+      --accent: #FFFFFF;
+      --accent-strong: #FFFFFF;
+      --accent-ink: #0A0A0A;
+      --amber: #F59E0B;
+      --red: #EF4444;
+      --ok: #10B981;
+      --status-active: #EF4444;
+      --status-ok: #10B981;
+      --status-warning: #F59E0B;
+      --shadow: 0 22px 70px rgba(0,0,0,.46);
+      --shadow-soft: 0 10px 32px rgba(0,0,0,.25);
+      --radius-sm: 10px;
+      --radius-md: 16px;
+      --radius-lg: 24px;
+      --radius-xl: 32px;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    html[data-theme="light"] {
+      color-scheme: light;
+      --bg: #FFFFFF;
+      --bg-raised: #FAFAFA;
+      --surface: #F5F5F5;
+      --surface-2: #EBEBEB;
+      --surface-3: #E5E5E5;
+      --line: #E5E5E5;
+      --line-strong: #D4D4D4;
+      --text: #0A0A0A;
+      --text-2: #525252;
+      --text-3: #737373;
+      --accent: #0A0A0A;
+      --accent-strong: #0A0A0A;
+      --accent-ink: #FFFFFF;
+      --amber: #F59E0B;
+      --red: #EF4444;
+      --ok: #10B981;
+      --status-active: #EF4444;
+      --status-ok: #10B981;
+      --status-warning: #F59E0B;
+      --shadow: 0 18px 55px rgba(0,0,0,.13);
+      --shadow-soft: 0 9px 26px rgba(0,0,0,.08);
+    }
+    * { box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      margin: 0;
+      min-width: 320px;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 8% -8%, color-mix(in srgb, var(--accent) 12%, transparent), transparent 30rem),
+        radial-gradient(circle at 94% 8%, rgba(255,255,255,.04), transparent 28rem),
+        var(--bg);
+      color: var(--text);
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+    button, input, select { font: inherit; }
+    button { color: inherit; }
+    button, a, input, select { -webkit-tap-highlight-color: transparent; }
+    button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, summary:focus-visible {
+      outline: 3px solid color-mix(in srgb, var(--accent) 70%, transparent);
+      outline-offset: 3px;
+    }
+    a { color: inherit; }
+    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
+    .shell { width: min(1480px, calc(100% - 40px)); margin: 0 auto; }
+    .site-header {
+      position: sticky; top: 0; z-index: 20; height: 72px;
+      display: flex; align-items: center; justify-content: space-between; gap: 18px;
+      border-bottom: 1px solid color-mix(in srgb, var(--line) 80%, transparent);
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(18px);
+    }
+    .header-inner { display: flex; align-items: center; justify-content: space-between; gap: 18px; width: min(1480px, calc(100% - 40px)); margin: 0 auto; }
+    .brand { display: inline-flex; align-items: center; gap: 11px; text-decoration: none; min-width: 0; }
+    .brand-mark { display: block; width: 38px; height: 38px; flex: 0 0 auto; }
+    .brand-copy { display: grid; gap: 2px; line-height: 1.05; }
+    .brand-copy strong { font-size: 17px; letter-spacing: -.04em; }
+    .brand-copy small { color: var(--text-3); font-size: 10px; font-weight: 750; letter-spacing: .11em; text-transform: uppercase; }
+    .header-nav { display: flex; gap: 5px; align-items: center; }
+    .header-nav a, .header-button { border: 0; background: transparent; text-decoration: none; color: var(--text-2); font-size: 12px; font-weight: 750; padding: 10px 11px; border-radius: 10px; cursor: pointer; }
+    .header-nav a:hover, .header-button:hover { background: var(--surface-2); color: var(--text); }
+    .header-actions { display: flex; align-items: center; gap: 8px; }
+    .status-pill, .version-pill, .badge { display: inline-flex; align-items: center; gap: 6px; border: 1px solid var(--line); border-radius: 999px; padding: 6px 9px; color: var(--text-2); background: var(--surface-2); font-size: 10px; font-weight: 800; white-space: nowrap; }
+    .status-pill .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--ok); box-shadow: 0 0 0 4px color-mix(in srgb, var(--ok) 15%, transparent); }
+    .icon-button { width: 42px; height: 42px; display: inline-grid; place-items: center; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); cursor: pointer; transition: transform 180ms var(--ease), opacity 180ms var(--ease); }
+    .icon-button:hover { transform: translateY(-2px); border-color: var(--line-strong); background: var(--surface-2); }
+    .hero { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(330px, .85fr); gap: 34px; align-items: end; padding: 64px 0 38px; }
+    .eyebrow { margin: 0 0 12px; color: var(--accent); font-size: 10px; font-weight: 850; letter-spacing: .16em; text-transform: uppercase; }
+    h1, h2, h3, p { margin-top: 0; }
+    .hero h1 { max-width: 820px; margin-bottom: 18px; font-size: clamp(42px, 6vw, 82px); line-height: .94; letter-spacing: -.075em; }
+    .hero h1 em { color: var(--accent); font-style: normal; }
+    .lede { max-width: 690px; margin-bottom: 25px; color: var(--text-2); font-size: 16px; line-height: 1.65; }
+    .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; }
+    .button { min-height: 46px; display: inline-flex; align-items: center; justify-content: center; gap: 9px; padding: 0 16px; border: 1px solid transparent; border-radius: 13px; font-size: 12px; font-weight: 820; text-decoration: none; cursor: pointer; transition: transform 180ms var(--ease), opacity 180ms var(--ease); }
+    .button:hover { transform: translateY(-2px); }
+    .button.primary { color: var(--accent-ink); background: var(--accent); box-shadow: 0 10px 25px color-mix(in srgb, var(--accent) 20%, transparent); }
+    .button.primary:hover { box-shadow: 0 14px 32px color-mix(in srgb, var(--accent) 28%, transparent); }
+    .button.secondary { color: var(--text); background: var(--surface); border-color: var(--line); }
+    .button.ghost { color: var(--text-2); background: transparent; border-color: var(--line); }
+    .button.danger { color: var(--red); background: color-mix(in srgb, var(--red) 10%, var(--surface)); border-color: color-mix(in srgb, var(--red) 35%, var(--line)); }
+    .honesty-line { display: flex; align-items: center; gap: 8px; margin-top: 18px; color: var(--text-3); font-size: 11px; line-height: 1.45; }
+    .honesty-line svg { flex: 0 0 auto; color: var(--amber); }
+    .hero-visual { position: relative; min-height: 270px; display: grid; place-items: center; overflow: hidden; border: 1px solid var(--line); border-radius: var(--radius-xl); background: var(--accent); color: var(--accent-ink); box-shadow: var(--shadow-soft); }
+    .hero-visual::before, .hero-visual::after { content: ""; position: absolute; border: 1px solid color-mix(in srgb, var(--accent-ink) 28%, transparent); border-radius: 50%; transform: rotate(-18deg); }
+    .hero-visual::before { width: 340px; height: 115px; }
+    .hero-visual::after { width: 430px; height: 180px; opacity: .45; }
+    .hero-stack { position: relative; z-index: 1; width: min(82%, 360px); display: grid; gap: 9px; transform: rotate(-4deg); }
+    .stack-card { padding: 16px; border: 1px solid var(--line); border-radius: 15px; background: color-mix(in srgb, var(--accent-ink) 7%, var(--accent)); box-shadow: 0 18px 48px color-mix(in srgb, var(--accent-ink) 20%, transparent); color: var(--accent-ink); }
+    .stack-card:nth-child(1) { transform: translate(28px, 24px) rotate(4deg); opacity: .45; }
+    .stack-card:nth-child(2) { transform: translate(-15px, 10px) rotate(2deg); opacity: .72; }
+    .stack-card:nth-child(3) { position: relative; z-index: 2; }
+    .stack-card small, .stack-card span { color: color-mix(in srgb, var(--accent-ink) 62%, transparent); font-size: 9px; font-weight: 850; letter-spacing: .12em; text-transform: uppercase; }
+    .stack-card strong { display: block; margin: 7px 0; font-size: 22px; letter-spacing: -.06em; }
+    .stack-card .valid { color: var(--accent); font-size: 11px; font-weight: 800; }
+    .trust-banner { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
+    .trust-inner { display: flex; justify-content: space-between; gap: 18px; align-items: center; padding: 12px 0; }
+    .trust-inner p { margin: 0; color: var(--text-2); font-size: 11px; line-height: 1.5; }
+    .trust-inner p strong { color: var(--text); }
+    .trust-chips { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+    .trust-chips span { padding: 6px 8px; border: 1px solid var(--line); border-radius: 999px; color: var(--text-3); background: var(--surface); font-size: 9px; font-weight: 800; }
+    .app-layout { display: grid; grid-template-columns: 246px minmax(0, 1fr); gap: 18px; align-items: start; padding: 30px 0 56px; }
+    .tool-rail { position: sticky; top: 91px; display: grid; gap: 12px; min-width: 0; }
+    .rail-card, .surface-card { border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); box-shadow: var(--shadow-soft); }
+    .rail-intro { padding: 16px; }
+    .rail-intro h2 { margin-bottom: 6px; font-size: 17px; letter-spacing: -.045em; }
+    .rail-intro p { margin: 0; color: var(--text-3); font-size: 11px; line-height: 1.5; }
+    .tool-list { display: grid; gap: 4px; padding: 8px; }
+    .tool-row { position: relative; width: 100%; min-height: 52px; display: flex; align-items: center; gap: 10px; padding: 8px 9px; border: 1px solid transparent; border-radius: 11px; color: var(--text-2); background: transparent; text-align: left; cursor: pointer; transition: transform 180ms var(--ease), opacity 180ms var(--ease); }
+    .tool-row:hover { transform: translateX(3px); color: var(--text); background: var(--surface-2); }
+    .tool-row.active { color: var(--text); border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); background: color-mix(in srgb, var(--accent) 10%, var(--surface-2)); }
+    .tool-row .tool-icon { width: 30px; height: 30px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 9px; color: var(--tool-accent, var(--accent)); background: color-mix(in srgb, var(--tool-accent, var(--accent)) 14%, transparent); }
+    .tool-row .tool-label { min-width: 0; display: grid; gap: 3px; }
+    .tool-row strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+    .tool-row small { color: var(--text-3); font-size: 9px; }
+    .tool-row .tool-num { margin-left: auto; color: var(--text-3); font-family: ui-monospace, monospace; font-size: 9px; }
+    .tool-row .version-pill { padding: 3px 5px; font-size: 8px; }
+    .version-pill.v1 { color: var(--accent); border-color: color-mix(in srgb, var(--accent) 40%, var(--line)); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+    .version-pill.v2 { color: var(--amber); border-color: color-mix(in srgb, var(--amber) 38%, var(--line)); background: color-mix(in srgb, var(--amber) 9%, transparent); }
+    .rail-note { padding: 13px 14px; color: var(--text-3); font-size: 10px; line-height: 1.55; }
+    .rail-note strong { display: block; margin-bottom: 4px; color: var(--text-2); font-size: 11px; }
+    .workspace { min-width: 0; }
+    .workspace-head { display: flex; align-items: start; justify-content: space-between; gap: 18px; margin-bottom: 17px; }
+    .workspace-head h2 { margin-bottom: 6px; font-size: clamp(25px, 3vw, 39px); letter-spacing: -.065em; }
+    .workspace-head p { max-width: 670px; margin: 0; color: var(--text-2); font-size: 13px; line-height: 1.55; }
+    .workspace-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; }
+    .hub-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .tool-card { position: relative; min-height: 170px; display: flex; flex-direction: column; align-items: start; gap: 9px; padding: 18px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); text-align: left; cursor: pointer; overflow: hidden; transition: transform 180ms var(--ease), opacity 180ms var(--ease); }
+    .tool-card::after { content: ""; position: absolute; inset: auto -30px -55px auto; width: 150px; height: 150px; border-radius: 50%; background: color-mix(in srgb, var(--tool-accent, var(--accent)) 14%, transparent); filter: blur(8px); opacity: .7; }
+    .tool-card:hover { transform: translateY(-4px); border-color: color-mix(in srgb, var(--tool-accent, var(--accent)) 55%, var(--line)); box-shadow: 0 18px 38px color-mix(in srgb, var(--tool-accent, var(--accent)) 12%, transparent); }
+    .tool-card > * { position: relative; z-index: 1; }
+    .tool-card .tool-icon { width: 38px; height: 38px; display: grid; place-items: center; border-radius: 12px; color: var(--tool-accent, var(--accent)); background: color-mix(in srgb, var(--tool-accent, var(--accent)) 14%, transparent); }
+    .tool-card .card-meta { width: 100%; display: flex; justify-content: space-between; gap: 7px; align-items: center; }
+    .tool-card h3 { margin: 0; font-size: 15px; letter-spacing: -.035em; }
+    .tool-card p { margin: 0; color: var(--text-2); font-size: 11px; line-height: 1.5; }
+    .tool-card .card-tags { margin-top: auto; color: var(--text-3); font-size: 9px; font-weight: 750; letter-spacing: .05em; text-transform: uppercase; }
+    .v1-callout { display: flex; gap: 10px; align-items: start; margin-bottom: 14px; padding: 13px 15px; border: 1px solid color-mix(in srgb, var(--accent) 32%, var(--line)); border-radius: 13px; background: color-mix(in srgb, var(--accent) 8%, var(--surface)); }
+    .v1-callout svg { flex: 0 0 auto; margin-top: 2px; color: var(--accent); }
+    .v1-callout strong { display: block; margin-bottom: 3px; font-size: 11px; }
+    .v1-callout span { color: var(--text-2); font-size: 10px; line-height: 1.5; }
+    .source-bar { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; padding: 11px; border: 1px solid var(--line); border-radius: 14px; background: var(--surface); }
+    .source-thumb { width: 82px; height: 48px; display: grid; place-items: center; flex: 0 0 auto; overflow: hidden; border-radius: 9px; background: linear-gradient(135deg, #2A2A2A, #5A5A5A 45%, #8A8A8A); }
+    .source-thumb .play-glyph { width: 25px; height: 25px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.5); border-radius: 50%; color: #fff; background: rgba(0,0,0,.28); }
+    .source-meta { min-width: 0; flex: 1; display: grid; gap: 3px; }
+    .source-meta strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+    .source-meta span { color: var(--text-3); font-family: ui-monospace, monospace; font-size: 9px; }
+    .source-meta small { color: var(--text-3); font-size: 9px; }
+    .source-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 7px; }
+    .mini-button { min-height: 38px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; color: var(--text-2); background: var(--surface-2); font-size: 10px; font-weight: 800; cursor: pointer; transition: transform 180ms var(--ease), opacity 180ms var(--ease); }
+    .mini-button:hover { transform: translateY(-1px); border-color: var(--line-strong); color: var(--text); }
+    .workspace-grid { display: grid; grid-template-columns: minmax(0, 1.16fr) minmax(300px, .84fr); gap: 14px; align-items: start; }
+    .stage-card, .controls-card { padding: 16px; }
+    .card-head { display: flex; align-items: start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .card-head h3 { margin: 0 0 4px; font-size: 14px; letter-spacing: -.035em; }
+    .card-head p { margin: 0; color: var(--text-3); font-size: 10px; line-height: 1.45; }
+    .stage {
+      position: relative; display: grid; place-items: center; min-height: 320px; overflow: hidden;
+      border: 1px solid var(--line); border-radius: 18px; background: #0A0A0A;
+    }
+    .stage::before { content: ""; position: absolute; inset: 0; opacity: .46; background: repeating-linear-gradient(135deg, transparent 0 28px, rgba(255,255,255,.06) 29px 30px); }
+    .stage-scene { position: relative; z-index: 1; width: 73%; aspect-ratio: 16 / 9; overflow: hidden; border: 1px solid rgba(255,255,255,.2); border-radius: 14px; background: linear-gradient(155deg, #252525 0 34%, #6F6F6F 35% 53%, #A3A3A3 54% 100%); box-shadow: 0 20px 50px rgba(0,0,0,.45); }
+    .stage-scene::before { content: ""; position: absolute; left: -8%; right: -8%; bottom: 12%; height: 45%; background: #4A4A4A; clip-path: polygon(0 72%, 20% 20%, 35% 58%, 51% 12%, 71% 56%, 86% 28%, 100% 70%, 100% 100%, 0 100%); opacity: .9; }
+    .stage-scene::after { content: ""; position: absolute; left: 18%; top: 17%; width: 19%; height: 22%; border-radius: 50%; background: #E5E5E5; box-shadow: 0 0 55px 20px rgba(255,255,255,.3); }
+    .stage-overlay { position: absolute; z-index: 2; inset: 0; display: flex; align-items: flex-start; justify-content: space-between; padding: 10px; color: #fff; font-size: 9px; font-weight: 800; text-shadow: 0 1px 3px #000000; }
+    .stage-overlay span { padding: 5px 7px; border-radius: 7px; background: rgba(0,0,0,.38); }
+    .stage-play { position: absolute; z-index: 3; width: 50px; height: 50px; display: grid; place-items: center; border: 1px solid rgba(255,255,255,.65); border-radius: 50%; color: #fff; background: rgba(0,0,0,.34); cursor: pointer; transition: transform 180ms var(--ease), opacity 180ms var(--ease); }
+    .stage-play:hover { transform: scale(1.08); background: rgba(0,0,0,.55); }
+    .stage-caption { position: absolute; left: 14px; right: 14px; bottom: 12px; z-index: 2; display: flex; justify-content: space-between; gap: 10px; color: rgba(255,255,255,.78); font-size: 9px; }
+    .timeline { margin-top: 13px; padding: 12px 10px 10px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface-2); }
+    .timeline-head { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 9px; color: var(--text-3); font-family: ui-monospace, monospace; font-size: 9px; }
+    .timeline-track { position: relative; height: 46px; border: 1px solid var(--line); border-radius: 8px; background: #0A0A0A; overflow: hidden; }
+    .timeline-track::before { content: ""; position: absolute; inset: 0; background: repeating-linear-gradient(90deg, transparent 0 33px, rgba(255,255,255,.08) 34px 35px); }
+    .filmstrip { position: absolute; inset: 5px; display: flex; gap: 4px; opacity: .75; }
+    .filmstrip i { flex: 1; border-radius: 3px; background: linear-gradient(135deg, #696969, #A8A8A8); }
+    .timeline-range { position: absolute; top: 0; bottom: 0; left: 14%; width: 61%; border: 2px solid var(--accent); background: color-mix(in srgb, var(--accent) 15%, transparent); }
+    .timeline-head-handle, .timeline-head-handle.right { position: absolute; top: -2px; bottom: -2px; width: 14px; border-radius: 4px; background: var(--accent); box-shadow: 0 0 0 3px rgba(255,255,255,.18); }
+    .timeline-head-handle { left: -7px; }
+    .timeline-head-handle.right { right: -7px; }
+    .playhead { position: absolute; top: -2px; bottom: -2px; left: 42%; width: 2px; background: var(--amber); box-shadow: 0 0 12px var(--amber); }
+    .stage-footer { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 11px; color: var(--text-3); font-size: 10px; }
+    .stage-footer .mode-note { display: inline-flex; align-items: center; gap: 6px; }
+    .mode-dot { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+    .controls-card { display: grid; gap: 14px; }
+    .control-section { padding-bottom: 14px; border-bottom: 1px solid var(--line); }
+    .control-section:last-child { padding-bottom: 0; border-bottom: 0; }
+    .control-section h4 { margin: 0 0 8px; font-size: 11px; letter-spacing: -.02em; }
+    .control-section p { margin: 0 0 9px; color: var(--text-3); font-size: 10px; line-height: 1.5; }
+    .segmented, .chip-row { display: flex; flex-wrap: wrap; gap: 6px; }
+    .segmented button, .chip { min-height: 38px; flex: 1; padding: 0 10px; border: 1px solid var(--line); border-radius: 10px; color: var(--text-2); background: var(--surface-2); font-size: 10px; font-weight: 800; cursor: pointer; }
+    .segmented button.active, .chip.active { color: var(--accent-ink); border-color: var(--accent); background: var(--accent); }
+    .chip { flex: 0 0 auto; min-height: 34px; border-radius: 999px; }
+    .field-grid { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 9px; }
+    .field { display: grid; gap: 5px; min-width: 0; }
+    .field > span, .field label { color: var(--text-3); font-size: 9px; font-weight: 820; letter-spacing: .06em; text-transform: uppercase; }
+    .field input[type="number"], .field input[type="text"], .field select { width: 100%; min-height: 39px; padding: 0 10px; border: 1px solid var(--line); border-radius: 9px; color: var(--text); background: var(--surface-2); font-size: 11px; }
+    .field input[type="range"] { width: 100%; accent-color: var(--accent); }
+    .range-row { display: flex; align-items: center; gap: 9px; }
+    .range-row input { min-width: 0; flex: 1; }
+    .range-value { min-width: 52px; color: var(--accent); font-family: ui-monospace, monospace; font-size: 10px; text-align: right; }
+    .check-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 39px; padding: 7px 0; color: var(--text-2); font-size: 11px; }
+    .check-row input { width: 18px; height: 18px; accent-color: var(--accent); }
+    .hint { padding: 10px; border-left: 2px solid var(--amber); color: var(--text-2); background: color-mix(in srgb, var(--amber) 8%, var(--surface)); font-size: 10px; line-height: 1.5; }
+    .hint strong { color: var(--amber); }
+    .summary-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 7px; }
+    .summary-grid div { padding: 9px; border: 1px solid var(--line); border-radius: 9px; background: var(--surface-2); }
+    .summary-grid span { display: block; color: var(--text-3); font-size: 9px; }
+    .summary-grid strong { display: block; margin-top: 3px; color: var(--text); font-family: ui-monospace, monospace; font-size: 12px; }
+    .control-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+    .control-actions .button { flex: 1; min-width: 130px; }
+    .results-view { display: grid; gap: 14px; }
+    .result-banner { display: flex; align-items: start; gap: 12px; padding: 16px; border: 1px solid color-mix(in srgb, var(--accent) 35%, var(--line)); border-radius: var(--radius-md); background: color-mix(in srgb, var(--accent) 9%, var(--surface)); }
+    .result-banner .result-mark { width: 32px; height: 32px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 10px; color: var(--accent-ink); background: var(--accent); font-weight: 900; }
+    .result-banner strong { display: block; margin-bottom: 4px; font-size: 13px; }
+    .result-banner p { margin: 0; color: var(--text-2); font-size: 10px; line-height: 1.5; }
+    .result-list { display: grid; gap: 8px; }
+    .result-row { display: flex; align-items: center; gap: 10px; padding: 11px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface); }
+    .result-number { width: 30px; height: 30px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 9px; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); font-family: ui-monospace, monospace; font-size: 10px; font-weight: 900; }
+    .result-row .result-info { min-width: 0; flex: 1; }
+    .result-row strong { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 11px; }
+    .result-row small { display: block; margin-top: 3px; color: var(--text-3); font-family: ui-monospace, monospace; font-size: 9px; }
+    .tag { padding: 5px 7px; border-radius: 999px; font-size: 9px; font-weight: 850; white-space: nowrap; }
+    .tag.ok { color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+    .tag.warn { color: var(--amber); background: color-mix(in srgb, var(--amber) 12%, transparent); }
+    .tag.muted { color: var(--text-3); background: var(--surface-2); }
+    .result-actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 4px; }
+    .result-actions .button { flex: 1; }
+    .hub-status { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 10px; margin-bottom: 15px; }
+    .hub-status-card { padding: 13px 14px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface); }
+    .hub-status-card span { color: var(--text-3); font-size: 9px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; }
+    .hub-status-card strong { display: block; margin-top: 5px; font-size: 18px; letter-spacing: -.05em; }
+    .hub-status-card p { margin: 3px 0 0; color: var(--text-3); font-size: 10px; }
+    .spec-section { padding: 0 0 60px; }
+    .section-title { display: flex; align-items: end; justify-content: space-between; gap: 16px; margin-bottom: 14px; }
+    .section-title h2 { margin: 0; font-size: 28px; letter-spacing: -.06em; }
+    .section-title p { max-width: 580px; margin: 0; color: var(--text-2); font-size: 11px; line-height: 1.5; }
+    .spec-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    .spec-card { padding: 18px; border: 1px solid var(--line); border-radius: var(--radius-md); background: var(--surface); }
+    .spec-card h3 { margin-bottom: 5px; font-size: 14px; letter-spacing: -.03em; }
+    .spec-card > p { margin-bottom: 15px; color: var(--text-3); font-size: 10px; line-height: 1.5; }
+    .token-brand { display: flex; align-items: center; gap: 10px; margin: 13px 0 14px; padding: 9px; border: 1px solid var(--line); border-radius: 12px; background: var(--surface-2); }
+    .token-brand svg { width: 42px; height: 42px; flex: 0 0 auto; }
+    .token-brand strong, .token-brand small { display: block; }
+    .token-brand strong { font-size: 11px; }
+    .token-brand small { margin-top: 3px; color: var(--text-3); font-size: 9px; }
+    .token-table { display: grid; gap: 5px; }
+    .token-row { display: grid; grid-template-columns: 1.2fr .8fr .8fr; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 10px; }
+    .token-row:last-child { border-bottom: 0; }
+    .token-row code { color: var(--text-2); font-family: ui-monospace, monospace; font-size: 9px; }
+    .token-swatch { width: 14px; height: 14px; display: inline-block; vertical-align: -3px; margin-right: 5px; border: 1px solid color-mix(in srgb, var(--text) 22%, transparent); border-radius: 4px; }
+    .compose-code { max-height: 245px; overflow: auto; padding: 14px; border: 1px solid var(--line); border-radius: 10px; color: var(--text-2); background: #0A0A0A; font-family: ui-monospace, monospace; font-size: 9px; line-height: 1.65; white-space: pre-wrap; }
+    .motion-list { display: grid; gap: 8px; }
+    .motion-row { display: flex; justify-content: space-between; gap: 10px; padding: 10px; border-radius: 10px; background: var(--surface-2); font-size: 10px; }
+    .motion-row code { color: var(--accent); font-family: ui-monospace, monospace; font-size: 9px; }
+    .site-footer { display: flex; justify-content: space-between; gap: 18px; padding: 24px 0 34px; border-top: 1px solid var(--line); color: var(--text-3); font-size: 10px; line-height: 1.5; }
+    .site-footer strong { color: var(--text-2); }
+    .modal-scrim { position: fixed; inset: 0; z-index: 40; display: grid; place-items: center; padding: 20px; background: rgba(0,0,0,.68); backdrop-filter: blur(10px); animation: fade-in 220ms var(--ease) both; }
+    .modal { width: min(620px, 100%); max-height: min(760px, calc(100vh - 40px)); overflow: auto; border: 1px solid var(--line-strong); border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); animation: modal-in 360ms var(--ease) both; }
+    .modal-head { display: flex; align-items: start; justify-content: space-between; gap: 12px; padding: 18px 18px 12px; border-bottom: 1px solid var(--line); }
+    .modal-head h2 { margin: 0 0 4px; font-size: 19px; letter-spacing: -.05em; }
+    .modal-head p { margin: 0; color: var(--text-3); font-size: 10px; line-height: 1.5; }
+    .modal-body { display: grid; gap: 12px; padding: 17px 18px 19px; }
+    .modal-actions { display: flex; flex-wrap: wrap; justify-content: flex-end; gap: 8px; padding-top: 3px; }
+    .preflight-grid { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 8px; }
+    .preflight-item { padding: 11px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface-2); }
+    .preflight-item strong { display: block; margin-bottom: 4px; color: var(--accent); font-size: 11px; }
+    .preflight-item span { color: var(--text-3); font-size: 9px; line-height: 1.4; }
+    .progress-wrap { display: grid; gap: 8px; }
+    .progress-track { height: 11px; overflow: hidden; border: 1px solid var(--line); border-radius: 99px; background: var(--surface-2); }
+    .progress-track > span { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--accent-strong), var(--accent)); }
+    .progress-meta { display: flex; justify-content: space-between; color: var(--text-3); font-family: ui-monospace, monospace; font-size: 10px; }
+    .job-list { display: grid; gap: 6px; }
+    .job-line { display: flex; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--line); }
+    .job-line:last-child { border-bottom: 0; }
+    .job-status { width: 19px; height: 19px; display: grid; place-items: center; border-radius: 50%; color: var(--text-3); background: var(--surface-2); font-size: 10px; font-weight: 900; }
+    .job-status.done { color: var(--accent-ink); background: var(--accent); }
+    .job-status.fail { color: var(--red); background: color-mix(in srgb, var(--red) 15%, transparent); }
+    .job-line span:last-child { margin-left: auto; color: var(--text-3); font-family: ui-monospace, monospace; font-size: 9px; }
+    .history-list { display: grid; gap: 8px; }
+    .history-item { display: flex; align-items: center; gap: 10px; padding: 11px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface-2); }
+    .history-item .history-icon { width: 30px; height: 30px; display: grid; place-items: center; flex: 0 0 auto; border-radius: 9px; color: var(--accent); background: color-mix(in srgb, var(--accent) 12%, transparent); }
+    .history-item strong { display: block; font-size: 11px; }
+    .history-item small { display: block; margin-top: 3px; color: var(--text-3); font-size: 9px; }
+    .empty { padding: 25px; border: 1px dashed var(--line-strong); border-radius: 12px; color: var(--text-3); text-align: center; font-size: 11px; }
+    .toast { position: fixed; z-index: 60; right: 20px; bottom: 20px; max-width: min(360px, calc(100% - 40px)); padding: 12px 14px; border: 1px solid var(--line-strong); border-radius: 12px; color: var(--text); background: var(--surface); box-shadow: var(--shadow-soft); font-size: 11px; font-weight: 750; animation: toast-in 300ms var(--ease) both; }
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+    @keyframes modal-in { from { opacity: .2; transform: translateY(22px) scale(.96); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes toast-in { from { opacity: 0; transform: translateY(12px) scale(.94); } to { opacity: 1; transform: translateY(0) scale(1); } }
+    @keyframes float { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-6px); } }
+    .floating-mark { animation: float 5s var(--ease) infinite; }
+    @media (max-width: 1080px) {
+      .app-layout { grid-template-columns: 205px minmax(0,1fr); }
+      .workspace-grid { grid-template-columns: 1fr; }
+      .controls-card { grid-template-columns: repeat(2, minmax(0,1fr)); align-items: start; }
+      .controls-card .card-head, .controls-card .control-actions { grid-column: 1 / -1; }
+    }
+    @media (max-width: 800px) {
+      .shell, .header-inner { width: min(100% - 28px, 640px); }
+      .site-header { height: auto; padding: 12px 0; }
+      .header-inner { flex-wrap: wrap; }
+      .header-nav { order: 3; width: 100%; justify-content: space-between; border-top: 1px solid var(--line); padding-top: 8px; }
+      .status-pill { display: none; }
+      .hero { grid-template-columns: 1fr; padding-top: 43px; }
+      .hero h1 { font-size: clamp(43px, 13vw, 72px); }
+      .hero-visual { min-height: 245px; }
+      .trust-inner { display: grid; }
+      .trust-chips { justify-content: flex-start; }
+      .app-layout { display: block; padding-top: 21px; }
+      .tool-rail { position: static; margin-bottom: 14px; }
+      .rail-intro { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+      .rail-intro p { max-width: 260px; }
+      .tool-list { display: flex; overflow-x: auto; gap: 6px; padding: 7px; scrollbar-width: none; }
+      .tool-list::-webkit-scrollbar { display: none; }
+      .tool-row { min-width: 126px; min-height: 50px; }
+      .tool-row .tool-num { display: none; }
+      .tool-row .version-pill { display: none; }
+      .rail-note { display: none; }
+      .hub-grid { grid-template-columns: 1fr; }
+      .hub-status { grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+      .hub-status-card { padding: 10px; }
+      .hub-status-card strong { font-size: 15px; }
+      .source-bar { align-items: start; flex-wrap: wrap; }
+      .source-actions { width: 100%; justify-content: stretch; }
+      .source-actions .mini-button { flex: 1; }
+      .controls-card { display: grid; grid-template-columns: 1fr; }
+      .controls-card .card-head, .controls-card .control-actions { grid-column: auto; }
+      .spec-grid { grid-template-columns: 1fr; }
+      .section-title { display: grid; }
+      .site-footer { display: grid; }
+    }
+    @media (max-width: 480px) {
+      .brand-copy small { display: none; }
+      .header-nav a { padding-inline: 6px; font-size: 10px; }
+      .hero-actions .button { width: 100%; }
+      .hero-visual { min-height: 220px; }
+      .stack-card strong { font-size: 18px; }
+      .workspace-head { display: grid; }
+      .workspace-actions { justify-content: flex-start; }
+      .preflight-grid { grid-template-columns: 1fr; }
+      .field-grid, .summary-grid { grid-template-columns: 1fr 1fr; }
+      .result-row { flex-wrap: wrap; }
+      .result-row .result-info { min-width: calc(100% - 45px); }
+      .result-row .button { margin-left: 40px; }
+      .token-row { grid-template-columns: 1fr .8fr .8fr; font-size: 9px; }
+    }
+    /* Cutline Black & White motion layer */
+    .status-pill .dot, .mode-dot { background: var(--status-active); box-shadow: 0 0 0 4px rgba(239,68,68,.14); animation: cutline-pulse 1.8s var(--ease) infinite; }
+    .stack-card .valid, .tag.ok { color: var(--status-ok); }
+    .tag.warn, .hint strong { color: var(--status-warning); }
+    .stack-card .valid { animation: cutline-check-in 420ms var(--ease) both; }
+    .tool-card, .surface-card, .rail-card, .hub-status-card, .spec-card { animation: cutline-card-in 420ms var(--ease) both; }
+    .hub-grid .tool-card:nth-child(2), .tool-list .tool-row:nth-child(2) { animation-delay: 35ms; }
+    .hub-grid .tool-card:nth-child(3), .tool-list .tool-row:nth-child(3) { animation-delay: 70ms; }
+    .hub-grid .tool-card:nth-child(4), .tool-list .tool-row:nth-child(4) { animation-delay: 105ms; }
+    .hub-grid .tool-card:nth-child(5), .tool-list .tool-row:nth-child(5) { animation-delay: 140ms; }
+    .hub-grid .tool-card:nth-child(6), .tool-list .tool-row:nth-child(6) { animation-delay: 175ms; }
+    .hub-grid .tool-card:nth-child(7), .tool-list .tool-row:nth-child(7) { animation-delay: 210ms; }
+    .hub-grid .tool-card:nth-child(8), .tool-list .tool-row:nth-child(8) { animation-delay: 245ms; }
+    .hub-grid .tool-card:nth-child(9), .tool-list .tool-row:nth-child(9) { animation-delay: 280ms; }
+    .hub-grid .tool-card:nth-child(10), .tool-list .tool-row:nth-child(10) { animation-delay: 315ms; }
+    .button, .icon-button, .header-button, .tool-card, .tool-row, .mini-button, .stage-play, .segmented button, .chip { transition: transform 180ms var(--ease), opacity 180ms var(--ease); }
+    .button:active, .icon-button:active, .header-button:active, .mini-button:active, .tool-card:active, .tool-row:active, .stage-play:active, .segmented button:active, .chip:active { transform: scale(.97); }
+    .tool-card:hover, .tool-row:hover { transform: translateY(-4px); }
+    .tool-card::after { background: color-mix(in srgb, var(--text) 10%, transparent); }
+    .tool-card:hover { border-color: color-mix(in srgb, var(--text) 48%, var(--line)); box-shadow: 0 18px 38px rgba(0,0,0,.18); }
+    .tool-card .tool-icon, .tool-row .tool-icon { color: var(--text); background: color-mix(in srgb, var(--text) 10%, transparent); }
+    .segmented { position: relative; isolation: isolate; padding: 3px; border: 1px solid var(--line); border-radius: 13px; background: var(--surface-2); }
+    .segmented::before { content: ""; position: absolute; z-index: 0; top: 3px; bottom: 3px; left: 0; width: var(--pill-w, 0px); border-radius: 9px; background: var(--accent); transform: translateX(var(--pill-x, 3px)); transition: transform 260ms var(--ease); }
+    .segmented button { position: relative; z-index: 1; border-color: transparent; background: transparent; }
+    .segmented button.active { border-color: transparent; background: transparent; }
+    .timeline-head-handle { animation: cutline-handle 1.9s var(--ease) infinite; }
+    .progress-track { position: relative; }
+    .progress-track > span { position: relative; overflow: hidden; }
+    .progress-track > span::after { content: ""; position: absolute; inset: 0 auto 0 -30%; width: 30%; background: linear-gradient(90deg, transparent, rgba(255,255,255,.55), transparent); transform: translateX(0); animation: cutline-shimmer 1.35s var(--ease) infinite; }
+    .job-status.done, .result-banner .result-mark { color: #FFFFFF; background: var(--status-ok); animation: cutline-check-in 360ms var(--ease) both; }
+    .timeline-range { animation: cutline-selection 2.4s var(--ease) infinite; }
+    @keyframes cutline-pulse { 0%,100% { opacity: .75; transform: scale(1); } 50% { opacity: 1; transform: scale(1.12); } }
+    @keyframes cutline-card-in { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes cutline-check-in { from { opacity: 0; transform: scale(.72); } to { opacity: 1; transform: scale(1); } }
+    @keyframes cutline-handle { 0%,100% { opacity: .82; transform: scale(1); } 50% { opacity: 1; transform: scale(1.08); } }
+    @keyframes cutline-selection { 0%,100% { opacity: .92; transform: scaleY(1); } 50% { opacity: 1; transform: scaleY(1.02); } }
+    @keyframes cutline-shimmer { from { transform: translateX(0); } to { transform: translateX(440%); } }
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#top" data-action="home" aria-label="Cutline home">
+        <svg class="brand-mark floating-mark" viewBox="0 0 40 40" role="img" aria-label="Cutline matte obsidian film-frame mark">
+          <rect x="1" y="1" width="38" height="38" rx="12" fill="#141414" stroke="#262626"/>
+          <path d="M9 11h8l5 7 5-7h4l-6.5 9L31 29h-8l-5-7-5 7H9l6.5-9L9 11Z" fill="#FAFAFA"/>
+          <path d="M20 7v26" stroke="#FAFAFA" stroke-width="1.2" opacity=".38"/>
+          <path d="m30.8 7.3.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z" fill="#F59E0B"/>
+        </svg>
+        <span class="brand-copy"><strong>Cutline</strong><small>offline video toolkit · design demo</small></span>
+      </a>
+      <nav class="header-nav" aria-label="Demo sections">
+        <a href="#app">Prototype</a>
+        <a href="#tokens">Tokens</a>
+        <a href="#notes">Notes</a>
+      </nav>
+      <div class="header-actions">
+        <span class="status-pill"><span class="dot"></span>simulated UI demo · Cutline Black &amp; White</span>
+        <button class="header-button" type="button" data-action="history">History</button>
+        <button class="icon-button" type="button" data-action="theme" aria-label="Switch light or dark theme" title="Toggle light or dark theme"><span data-theme-icon aria-hidden="true"></span></button>
+      </div>
+    </div>
+  </header>
+
+  <div id="top" class="shell">
+    <section class="hero" aria-labelledby="hero-title">
+      <div>
+        <p class="eyebrow">CUTLINE BLACK & WHITE · NATIVE ANDROID DIRECTION</p>
+        <h1 id="hero-title">Small controls.<br><em>Clear outcomes.</em></h1>
+        <p class="lede">A monochrome command center for ten offline media tools. V1 Splitter and Trimmer are the only CI-verified capabilities; the other eight are intentionally labelled planned expansion.</p>
+        <div class="hero-actions">
+          <a class="button primary" href="#app" data-action="open-tool" data-tool="splitter">Open the prototype <span aria-hidden="true">↘</span></a>
+          <button class="button secondary" type="button" data-action="preflight">Preview storage preflight</button>
+        </div>
+        <p class="honesty-line"><span aria-hidden="true">ⓘ</span><span><strong>Simulated UI demo.</strong> This page never processes media. Native Android processing remains offline and separate.</span></p>
+      </div>
+      <div class="hero-visual" aria-label="Illustrative validated split outputs">
+        <div class="hero-stack">
+          <div class="stack-card"><span>Part 03 · planned output</span><strong>02:00 — 03:00</strong></div>
+          <div class="stack-card"><span>Part 02 · validation</span><strong>01:00 — 02:00</strong></div>
+          <div class="stack-card"><span>Part 01 · source untouched</span><strong>00:00 — 01:00</strong><small class="valid">✓ validated · ready to share</small></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <section class="trust-banner" aria-label="Demo status">
+    <div class="shell trust-inner">
+      <p><strong>Android V1 status:</strong> Splitter & Trimmer CI-verified on main at <code>1b9ba54c</code>; Oppo A96 physical runtime testing remains pending.</p>
+      <div class="trust-chips"><span>0 cloud uploads</span><span>read-only source</span><span>no external CDN</span><span>reduced motion</span></div>
+    </div>
+  </section>
+
+  <main id="app" class="shell app-layout">
+    <aside class="tool-rail" aria-label="Ten tool navigation">
+      <div class="rail-card rail-intro"><div><p class="eyebrow">Tool rail</p><h2>Ten focused tools</h2><p>Choose a card to inspect its interaction contract.</p></div></div>
+      <div class="rail-card tool-list" id="tool-list"></div>
+      <div class="rail-card rail-note"><strong>One job model, many tools.</strong>Every future exporter should expose the same picker, preflight, progress, cancel, validation, history and sharing language.</div>
+    </aside>
+    <section class="workspace" id="workspace" aria-live="polite"></section>
+  </main>
+
+  <section id="tokens" class="shell spec-section" aria-labelledby="tokens-title">
+    <div class="section-title"><div><p class="eyebrow">Compose handoff</p><h2 id="tokens-title">A small token system, not a theme pile.</h2></div><p>Semantic black and white roles keep the native app legible in dark and light modes. Copy the starting point into Compose, then validate contrast on the actual Oppo A96 display.</p></div>
+    <div class="spec-grid">
+      <article class="spec-card"><h3>Material 3 color roles</h3><div class="token-brand"><svg viewBox="0 0 40 40" role="img" aria-label="Cutline matte obsidian film-frame mark"><rect x="1" y="1" width="38" height="38" rx="12" fill="#141414" stroke="#262626"/><path d="M9 11h8l5 7 5-7h4l-6.5 9L31 29h-8l-5-7-5 7H9l6.5-9L9 11Z" fill="#FAFAFA"/><path d="M20 7v26" stroke="#FAFAFA" stroke-width="1.2" opacity=".38"/><path d="m30.8 7.3.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z" fill="#F59E0B"/></svg><span><strong>Cutline mark</strong><small>matte obsidian · diagonal cut · warm spark</small></span></div><p>Cutline uses black and white as the primary language, with red, emerald and amber reserved for status micro-accents.</p><div class="token-table" role="table" aria-label="Color tokens"><div class="token-row"><strong>background</strong><span><i class="token-swatch" style="background:#0A0A0A"></i><code> #0A0A0A</code></span><span><i class="token-swatch" style="background:#FFFFFF"></i><code>#FFFFFF</code></span></div><div class="token-row"><strong>surface</strong><span><i class="token-swatch" style="background:#141414"></i><code>#141414</code></span><span><i class="token-swatch" style="background:#FFFFFF"></i><code>#FFFFFF</code></span></div><div class="token-row"><strong>primary</strong><span><i class="token-swatch" style="background:#FFFFFF"></i><code>#FFFFFF</code></span><span><i class="token-swatch" style="background:#0A0A0A"></i><code>#0A0A0A</code></span></div><div class="token-row"><strong>onSurface</strong><span><i class="token-swatch" style="background:#FAFAFA"></i><code>#FAFAFA</code></span><span><i class="token-swatch" style="background:#0A0A0A"></i><code>#0A0A0A</code></span></div><div class="token-row"><strong>warning</strong><span><i class="token-swatch" style="background:#F59E0B"></i><code>#F59E0B</code></span><span><i class="token-swatch" style="background:#F59E0B"></i><code>#F59E0B</code></span></div><div class="token-row"><strong>error</strong><span><i class="token-swatch" style="background:#EF4444"></i><code>#EF4444</code></span><span><i class="token-swatch" style="background:#EF4444"></i><code>#EF4444</code></span></div></div></article>
+      <article class="spec-card"><h3>Motion, shape & accessibility</h3><p>All motion uses transform and opacity with the Cutline easing; progress never bounces. Reduced motion is respected.</p><div class="motion-list"><div class="motion-row"><span>standard content</span><code>cubic-bezier(0.22, 1, 0.36, 1) · 200ms</code></div><div class="motion-row"><span>spring-like selection</span><code>cubic-bezier(0.22, 1, 0.36, 1) · 260ms</code></div><div class="motion-row"><span>sheet / modal</span><code>opacity + translateY · 360ms</code></div><div class="motion-row"><span>touch target</span><code>minimum 44px · labelled controls</code></div><div class="motion-row"><span>reduced motion</span><code>prefers-reduced-motion: reduce</code></div></div></article>
+      <article class="spec-card" style="grid-column:1/-1"><h3>Compose-ready starting point</h3><p>Illustrative handoff only; it is not a native implementation claim.</p><pre class="compose-code">private val CutlineDark = darkColorScheme(
+    background = Color(0xFF0A0A0A),
+    surface = Color(0xFF141414),
+    surfaceContainer = Color(0xFF1C1C1C),
+    primary = Color(0xFFFFFFFF),
+    onPrimary = Color(0xFF0A0A0A),
+    onSurface = Color(0xFFFAFAFA),
+    onSurfaceVariant = Color(0xFFA3A3A3),
+    outline = Color(0xFF262626),
+    error = Color(0xFFEF4444)
+)
+
+private val CutlineLight = lightColorScheme(
+    background = Color(0xFFFFFFFF),
+    surface = Color(0xFFF5F5F5),
+    surfaceContainer = Color(0xFFEBEBEB),
+    primary = Color(0xFF0A0A0A),
+    onPrimary = Color(0xFFFFFFFF),
+    onSurface = Color(0xFF0A0A0A),
+    onSurfaceVariant = Color(0xFF525252),
+    outline = Color(0xFFE5E5E5),
+    error = Color(0xFFEF4444)
+)
+
+val CutlineShapes = Shapes(
+    small = RoundedCornerShape(10.dp),
+    medium = RoundedCornerShape(16.dp),
+    large = RoundedCornerShape(24.dp)
+)
+// Motion: standard 200ms; selection spring 260ms; respect animator scale.</pre></article>
+    </div>
+  </section>
+
+  <section id="notes" class="shell spec-section" aria-labelledby="notes-title">
+    <div class="section-title"><div><p class="eyebrow">Design decisions</p><h2 id="notes-title">Adopt the signal. Avoid the noise.</h2></div><p>The research report beside this file records the source studies, exact files read, licenses and package comparison. This page is the interactive flagship, not a media engine.</p></div>
+    <div class="hub-grid"><article class="spec-card"><h3>Adopt</h3><p>One primary action per surface; source metadata beside the preview; typed time values beside drag handles; visible Fast vs Exact trade-off; partial success that preserves validated work; storage preflight before a long job.</p></article><article class="spec-card"><h3>Avoid</h3><p>Icon-only actions without labels; fixed phone-only timelines on tablets; indeterminate “Saving…” dialogs; hiding planned tools among shipped tools; giant editor suites before the simple split path is complete.</p></article></div>
+  </section>
+
+  <footer class="shell site-footer"><div><strong>Cutline · simulated UI demo</strong><br>Original geometric mark, inline CSS/SVG, no trackers, no remote assets.</div><div><strong>Native boundary</strong><br>Real media processing remains offline in the Kotlin/Compose Android app.</div><div><strong>Scope</strong><br>V1 Splitter + Trimmer active · eight expansion tools planned.</div></footer>
+
+  <div id="modal-root"></div>
+  <div id="toast-root" aria-live="polite"></div>
+  <input id="file-input" class="sr-only" type="file" accept="video/*" aria-label="Choose a local video file">
+
+  <script>
+  (() => {
+    'use strict';
+    const tools = [
+      { id:'splitter', name:'Splitter', title:'Split by duration or equal parts', short:'Duration, equal parts', version:'V1', accent:'#FAFAFA', icon:'split', description:'Create numbered, non-overlapping outputs with an honest Fast copy or Exact re-encode choice.', tags:'2 modes · validated outputs' },
+      { id:'trimmer', name:'Trimmer', title:'Keep one precise range', short:'In / out range', version:'V1', accent:'#FAFAFA', icon:'trim', description:'Set start and end boundaries with typed time, handles, and single-frame nudges.', tags:'frame-aware · non-destructive' },
+      { id:'merger', name:'Merger', title:'Join clips in order', short:'Ordered sequence', version:'V2', accent:'#FAFAFA', icon:'merge', description:'Arrange compatible clips, preview the sequence, and disclose when normalization is required.', tags:'drag order · preflight' },
+      { id:'compressor', name:'Compressor', title:'Reduce size with context', short:'Size / quality', version:'V2', accent:'#FAFAFA', icon:'compress', description:'Choose a quality target without pretending that an exact MB promise is universal.', tags:'target size · estimate' },
+      { id:'crop', name:'Crop / Resize', title:'Reframe for the destination', short:'Ratio, fit, fill', version:'V2', accent:'#FAFAFA', icon:'crop', description:'Preview aspect ratio, crop-to-fill, fit and stretch before a render path.', tags:'9:16 · 1:1 · 16:9' },
+      { id:'audio', name:'Audio Extractor', title:'Save the soundtrack', short:'M4A, WAV, MP3 gate', version:'V2', accent:'#FAFAFA', icon:'audio', description:'Make the copy, decode and separately gated MP3 paths visible instead of collapsing them into one button.', tags:'track select · bitrate' },
+      { id:'rotate', name:'Rotate / Flip', title:'Fix orientation', short:'Rotate, mirror', version:'V2', accent:'#FAFAFA', icon:'rotate', description:'Choose clockwise rotation and mirrors with an explicit re-encode disclosure.', tags:'90° · 180° · H/V' },
+      { id:'speed', name:'Speed Changer', title:'Change time, explain audio', short:'0.5× — 2×', version:'V2', accent:'#FAFAFA', icon:'speed', description:'Change constant speed first and show output duration plus the pitch policy.', tags:'pitch policy · duration' },
+      { id:'gif', name:'GIF Maker', title:'Make a bounded loop', short:'Short animated image', version:'V2', accent:'#FAFAFA', icon:'gif', description:'Set short duration, frame rate and size before a streaming, memory-aware export.', tags:'fps · palette · guardrails' },
+      { id:'images', name:'Frame Extractor', title:'Export stills on purpose', short:'Timestamp, interval, frame', version:'V2', accent:'#FAFAFA', icon:'images', description:'Choose timestamp, interval or frame index and keep the actual PTS semantics visible.', tags:'PNG / JPG · gallery' }
+    ];
+    const toolById = (id) => tools.find(t => t.id === id) || tools[0];
+    const state = {
+      theme: localStorage.getItem('cutline-theme') === 'light' ? 'light' : 'dark',
+      screen: 'hub', tool: 'splitter', mode: 'duration', duration: 60, parts: 4, engine: 'fast',
+      start: 12, end: 92, quality: 62, ratio: '16:9', fit: 'crop', rotation: 0,
+      audioFormat: 'M4A', bitrate: 192, speed: 1, pitch: true, fps: 12, frameMode: 'interval', interval: 2,
+      fileName: 'weekend-walk.mp4', fileMeta: '03:23 · 1080p · H.264 / AAC · demo metadata',
+      clips: ['intro.mp4','walkthrough.mp4','outro.mp4'], shared: new Set(), history: loadHistory(), job: null,
+      modal: null, toastTimer: null
+    };
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => [...root.querySelectorAll(sel)];
+    function esc(value) { return String(value).replace(/[&<>'"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;',"'":'&#39;','"':'&quot;'}[c])); }
+    function icon(name, size = 18) {
+      const p = `width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"`;
+      const paths = {
+        split:'<path d="M4 6h6l4 6-4 6H4l4-6-4-6Zm16 0h-6l-4 6 4 6h6l-4-6 4-6Z"/>',
+        trim:'<path d="m6 4 12 16M18 4 6 20"/><circle cx="6" cy="4" r="2"/><circle cx="18" cy="4" r="2"/><circle cx="6" cy="20" r="2"/><circle cx="18" cy="20" r="2"/>',
+        merge:'<path d="M5 5v5c0 2 2 3 4 3h6c2 0 4 1 4 3v3M5 19v-5c0-2 2-3 4-3"/><path d="m16 16 3 3-3 3"/>',
+        compress:'<path d="M4 7h16M4 12h16M4 17h16"/><circle cx="9" cy="7" r="2" fill="currentColor"/><circle cx="15" cy="12" r="2" fill="currentColor"/><circle cx="11" cy="17" r="2" fill="currentColor"/>',
+        crop:'<path d="M6 3v13a2 2 0 0 0 2 2h13M3 6h13a2 2 0 0 1 2 2v13"/>',
+        audio:'<path d="M4 10v4M8 7v10M12 4v16M16 8v8M20 10v4"/>',
+        rotate:'<path d="M4 9a8 8 0 0 1 13.5-3L20 8M20 4v4h-4M20 15a8 8 0 0 1-13.5 3L4 16m0 4v-4h4"/>',
+        speed:'<path d="M4 16a8 8 0 1 1 16 0"/><path d="m12 12 4-4M6 19h12"/>',
+        gif:'<rect x="3" y="5" width="18" height="14" rx="3"/><path d="M8 10a2 2 0 1 0 0 4h2v-2H9M14 10v4M18 10h-2v4m0-2h2"/>',
+        images:'<rect x="4" y="4" width="16" height="16" rx="2"/><circle cx="9" cy="9" r="1.4"/><path d="m5 17 4-4 3 3 2-2 5 4"/>',
+        file:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v5h5"/>',
+        play:'<path d="m9 6 9 6-9 6V6Z" fill="currentColor" stroke="none"/>',
+        pause:'<path d="M8 6v12M16 6v12"/>',
+        check:'<path d="m5 12 4 4L19 6"/>',
+        info:'<circle cx="12" cy="12" r="9"/><path d="M12 10v6M12 7h.01"/>',
+        close:'<path d="m6 6 12 12M18 6 6 18"/>',
+        share:'<path d="M14 5h5v5M19 5l-8 8"/><path d="M18 13v5a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+        history:'<path d="M4 12a8 8 0 1 0 2.3-5.7L4 8.5M4 4v4.5h4.5"/><path d="M12 8v4l2.5 2"/>',
+        settings:'<path d="M12 8a4 4 0 1 0 0 8 4 4 0 0 0 0-8Z"/><path d="M4.9 4.9 7 7m10-2.1L15 7M4 12h3m10 0h3M4.9 19.1 7 17m10 2.1L15 17M12 4v3m0 10v3"/>',
+        storage:'<path d="M5 4h14v16H5z"/><path d="M8 8h8M8 12h5M8 16h8"/>',
+        arrow:'<path d="M5 12h14m-6-6 6 6-6 6"/>',
+        plus:'<path d="M12 5v14M5 12h14"/>',
+        up:'<path d="m12 19V5m-6 6 6-6 6 6"/>',
+        down:'<path d="M12 5v14m6-6-6 6-6-6"/>',
+        copy:'<rect x="8" y="8" width="11" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h2"/>',
+        sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+        moon:'<path d="M20.5 15.2A8.5 8.5 0 0 1 8.8 3.5 8.5 8.5 0 1 0 20.5 15.2Z"/>'
+      };
+      return `<svg ${p}>${paths[name] || paths.info}</svg>`;
+    }
+    function loadHistory() { try { return JSON.parse(localStorage.getItem('cutline-history') || '[]'); } catch { return []; } }
+    function saveHistory() { localStorage.setItem('cutline-history', JSON.stringify(state.history.slice(0, 8))); }
+    function showToast(message) {
+      const root = $('#toast-root'); root.innerHTML = `<div class="toast" role="status">${esc(message)}</div>`;
+      clearTimeout(state.toastTimer); state.toastTimer = setTimeout(() => { root.innerHTML = ''; }, 3200);
+    }
+    function applyTheme() {
+      document.documentElement.dataset.theme = state.theme;
+      localStorage.setItem('cutline-theme', state.theme);
+      $$('[data-theme-icon]').forEach(el => { el.innerHTML = icon(state.theme === 'dark' ? 'sun' : 'moon', 15); });
+    }
+    function toolRows() {
+      return tools.map((t, i) => `<button class="tool-row ${state.tool === t.id ? 'active' : ''}" style="--tool-accent:${t.accent}" type="button" data-action="tool" data-tool="${t.id}" aria-current="${state.tool === t.id ? 'page' : 'false'}"><span class="tool-icon">${icon(t.icon, 16)}</span><span class="tool-label"><strong>${t.name}</strong><small>${t.short}</small></span><span class="version-pill ${t.version.toLowerCase()}">${t.version}</span><span class="tool-num">${String(i + 1).padStart(2,'0')}</span></button>`).join('');
+    }
+    function renderRail() { $('#tool-list').innerHTML = toolRows(); }
+    function sourceBar() {
+      return `<div class="source-bar"><div class="source-thumb"><span class="play-glyph">${icon('play', 13)}</span></div><div class="source-meta"><strong id="source-name">${esc(state.fileName)}</strong><span>${esc(state.fileMeta)}</span><small>Local picker preview only · this page does not read media bytes</small></div><div class="source-actions"><button class="mini-button" type="button" data-action="picker">${icon('file', 14)} Choose local file</button><button class="mini-button" type="button" data-action="preflight">${icon('storage', 14)} Storage preflight</button></div></div>`;
+    }
+    function stage() {
+      const t = toolById(state.tool);
+      const isTrim = state.tool === 'trimmer';
+      const label = state.tool === 'splitter' ? (state.mode === 'equal' ? 'equal parts · preview' : 'duration split · preview') : `${t.name.toLowerCase()} · preview`;
+      return `<article class="surface-card stage-card"><div class="card-head"><div><h3>Local preview stage</h3><p>Abstract artwork represents the source. Native Android will decode the actual URI.</p></div><span class="badge ${t.version === 'V1' ? 'tag ok' : 'tag warn'}">${t.version} · ${t.version === 'V1' ? 'active' : 'planned'}</span></div><div class="stage"><div class="stage-scene"><div class="stage-overlay"><span>${esc(label)}</span><span>03:23</span></div><button class="stage-play" type="button" data-action="play" aria-label="Toggle simulated preview playback">${icon(state.playing ? 'pause' : 'play', 19)}</button></div><div class="stage-caption"><span>simulated artwork · no file opened</span><span class="mono">H.264 / AAC</span></div></div><div class="timeline"><div class="timeline-head"><span>${isTrim ? 'in / out range' : 'planned output window'}</span><span>${isTrim ? `${formatTime(state.start)} — ${formatTime(state.end)}` : `${state.parts} parts · ${state.engine === 'fast' ? 'Fast copy' : 'Exact re-encode'}`}</span></div><div class="timeline-track"><div class="filmstrip">${Array.from({length:9}, () => '<i></i>').join('')}</div><div class="timeline-range" style="left:${isTrim ? state.start / 2.03 : 12}%;width:${isTrim ? (state.end-state.start) / 2.03 : 67}%"><i class="timeline-head-handle"></i><i class="timeline-head-handle right"></i></div><i class="playhead" style="left:${isTrim ? state.start / 2.03 + 18 : 42}%"></i></div></div><div class="stage-footer"><span class="mode-note"><i class="mode-dot"></i> source remains read-only</span><span>tap controls to explore</span></div></article>`;
+    }
+    function splitterControls() {
+      const equal = state.mode === 'equal';
+      return `<section class="control-section"><h4>Split mode</h4><p>V1 exposes two bounded plans. The Android implementation validates each output before publication.</p><div class="segmented"><button type="button" class="${!equal ? 'active' : ''}" data-action="set" data-key="mode" data-value="duration">By duration</button><button type="button" class="${equal ? 'active' : ''}" data-action="set" data-key="mode" data-value="equal">Equal parts</button></div></section><section class="control-section"><h4>${equal ? 'Number of parts' : 'Maximum duration'}</h4><div class="range-row"><input type="range" min="2" max="12" value="${equal ? state.parts : state.duration}" data-key="${equal ? 'parts' : 'duration'}" data-live="${equal ? 'parts-value' : 'duration-value'}" aria-label="${equal ? 'Number of parts' : 'Maximum duration'}"><strong class="range-value" id="${equal ? 'parts-value' : 'duration-value'}">${equal ? state.parts + ' parts' : state.duration + ' s'}</strong></div><div class="summary-grid"><div><span>source</span><strong>203 s</strong></div><div><span>outputs</span><strong>${equal ? state.parts : Math.ceil(203 / state.duration)}</strong></div><div><span>last part</span><strong>${equal ? Math.round(203 / state.parts) + ' s' : (203 % state.duration || state.duration) + ' s'}</strong></div></div></section><section class="control-section"><h4>Boundary policy</h4><div class="segmented"><button type="button" class="${state.engine === 'fast' ? 'active' : ''}" data-action="set" data-key="engine" data-value="fast">Fast copy</button><button type="button" class="${state.engine === 'exact' ? 'active' : ''}" data-action="set" data-key="engine" data-value="exact">Exact render</button></div><div class="hint"><strong>${state.engine === 'fast' ? 'Fast is keyframe-safe.' : 'Exact respects the requested boundary.'}</strong> ${state.engine === 'fast' ? 'The actual cut may move to the previous sync point; the native app will show both requested and actual ends.' : 'Re-encoding costs more time and storage, but is the clear choice for arbitrary cut points.'}</div></section>`;
+    }
+    function trimmerControls() {
+      return `<section class="control-section"><h4>In / out range</h4><p>Handles and typed time share one state. Try nudging the range before choosing an engine.</p><div class="field-grid"><label class="field"><span>Start · seconds</span><input type="number" min="0" max="201" value="${state.start}" data-key="start"></label><label class="field"><span>End · seconds</span><input type="number" min="2" max="203" value="${state.end}" data-key="end"></label></div><div class="range-row"><input type="range" min="0" max="201" value="${state.start}" data-key="start" data-live="trim-start"><strong class="range-value" id="trim-start">${formatTime(state.start)}</strong></div><div class="range-row"><input type="range" min="2" max="203" value="${state.end}" data-key="end" data-live="trim-end"><strong class="range-value" id="trim-end">${formatTime(state.end)}</strong></div><div class="control-actions"><button class="mini-button" type="button" data-action="nudge" data-value="-1">−1 frame</button><button class="mini-button" type="button" data-action="nudge" data-value="1">+1 frame</button><button class="mini-button" type="button" data-action="set-range" data-value="reset">Reset range</button></div></section><section class="control-section"><h4>Export boundary</h4><div class="segmented"><button type="button" class="${state.engine === 'fast' ? 'active' : ''}" data-action="set" data-key="engine" data-value="fast">Fast approx.</button><button type="button" class="${state.engine === 'exact' ? 'active' : ''}" data-action="set" data-key="engine" data-value="exact">Exact trim</button></div><div class="hint"><strong>Default guidance:</strong> Exact is the clear arbitrary-range choice. Never hide an early or late keyframe when Fast is selected.</div></section>`;
+    }
+    function mergerControls() { return `<section class="control-section"><h4>Ordered clip sequence</h4><p>Reorder handles are represented by explicit buttons here so keyboard and screen-reader paths have an equivalent action.</p><div class="job-list">${state.clips.map((c,i) => `<div class="job-line"><span class="job-status">${i+1}</span><strong>${esc(c)}</strong><span><button class="mini-button" type="button" data-action="move-clip" data-index="${i}" data-dir="up" aria-label="Move ${esc(c)} up">${icon('up', 12)}</button> <button class="mini-button" type="button" data-action="move-clip" data-index="${i}" data-dir="down" aria-label="Move ${esc(c)} down">${icon('down', 12)}</button></span></div>`).join('')}</div><button class="mini-button" type="button" data-action="add-clip">${icon('plus', 13)} Add compatible clip</button></section><section class="control-section"><h4>Compatibility preflight</h4><div class="summary-grid"><div><span>codec</span><strong>H.264</strong></div><div><span>audio</span><strong>AAC</strong></div><div><span>route</span><strong>probe</strong></div></div><div class="hint"><strong>Planned disclosure:</strong> incompatible resolution, rotation, HDR or audio layout should route to a normalized render instead of silently producing a broken join.</div></section>`; }
+    function compressorControls() { return `<section class="control-section"><h4>Quality target</h4><div class="chip-row"><button class="chip ${state.quality === 38 ? 'active' : ''}" data-action="set" data-key="quality" data-value="38">Smaller</button><button class="chip ${state.quality === 62 ? 'active' : ''}" data-action="set" data-key="quality" data-value="62">Balanced</button><button class="chip ${state.quality === 82 ? 'active' : ''}" data-action="set" data-key="quality" data-value="82">Higher quality</button></div><div class="range-row"><input type="range" min="20" max="95" value="${state.quality}" data-key="quality" data-live="quality-value"><strong class="range-value" id="quality-value">${state.quality}%</strong></div></section><section class="control-section"><h4>Estimated output</h4><div class="summary-grid"><div><span>source</span><strong>842 MB</strong></div><div><span>estimate</span><strong>${Math.round(842 * (1.25 - state.quality / 100))} MB</strong></div><div><span>route</span><strong>render</strong></div></div><div class="hint"><strong>Honest estimate:</strong> exact MB is not guaranteed across device encoders. Show measured output size after export.</div></section>`; }
+    function cropControls() { return `<section class="control-section"><h4>Target ratio</h4><div class="chip-row">${['16:9','9:16','1:1','4:5'].map(v => `<button class="chip ${state.ratio === v ? 'active' : ''}" data-action="set" data-key="ratio" data-value="${v}">${v}</button>`).join('')}</div><div class="segmented"><button class="${state.fit === 'crop' ? 'active' : ''}" data-action="set" data-key="fit" data-value="crop">Crop to fill</button><button class="${state.fit === 'fit' ? 'active' : ''}" data-action="set" data-key="fit" data-value="fit">Fit</button><button class="${state.fit === 'stretch' ? 'active' : ''}" data-action="set" data-key="fit" data-value="stretch">Stretch</button></div></section><section class="control-section"><h4>Transform</h4><div class="chip-row">${[0,90,180,270].map(v => `<button class="chip ${state.rotation === v ? 'active' : ''}" data-action="set" data-key="rotation" data-value="${v}">${v}°</button>`).join('')}</div><div class="hint"><strong>Render disclosure:</strong> geometry changes are not a copy path. Preview and export must share the same transform order.</div></section>`; }
+    function audioControls() { return `<section class="control-section"><h4>Track & format</h4><div class="segmented"><button class="${state.audioFormat === 'M4A' ? 'active' : ''}" data-action="set" data-key="audioFormat" data-value="M4A">M4A · copy</button><button class="${state.audioFormat === 'WAV' ? 'active' : ''}" data-action="set" data-key="audioFormat" data-value="WAV">WAV · decode</button><button class="${state.audioFormat === 'MP3' ? 'active' : ''}" data-action="set" data-key="audioFormat" data-value="MP3">MP3 · gated</button></div><div class="field-grid"><label class="field"><span>Source track</span><select data-key="audioTrack"><option>Track 1 · English</option><option>Track 2 · Commentary</option></select></label><label class="field"><span>Bitrate</span><select data-key="bitrate"><option ${state.bitrate===128?'selected':''}>128</option><option ${state.bitrate===192?'selected':''}>192</option><option ${state.bitrate===320?'selected':''}>320</option></select></label></div><div class="hint"><strong>${state.audioFormat === 'MP3' ? 'Separate gate:' : 'Path visible:'}</strong> ${state.audioFormat === 'M4A' ? 'AAC in M4A can use a fast copy when the source and muxer allow it.' : state.audioFormat === 'WAV' ? 'WAV needs PCM decode and a WAV writer.' : 'Do not promise MP3 without a license-cleared encoder and acceptance test.'}</div></section>`; }
+    function rotateControls() { return `<section class="control-section"><h4>Orientation</h4><div class="chip-row">${[0,90,180,270].map(v => `<button class="chip ${state.rotation === v ? 'active' : ''}" data-action="set" data-key="rotation" data-value="${v}">${v}°</button>`).join('')}</div><label class="check-row"><span>Mirror horizontally</span><input type="checkbox" data-key="flipH"></label><label class="check-row"><span>Mirror vertically</span><input type="checkbox" data-key="flipV"></label><div class="hint"><strong>Planned disclosure:</strong> rotation and mirrors normally render pixels; metadata-only behavior must be explicitly proven.</div></section>`; }
+    function speedControls() { return `<section class="control-section"><h4>Constant speed</h4><div class="range-row"><input type="range" min="50" max="200" step="25" value="${state.speed * 100}" data-key="speed" data-live="speed-value"><strong class="range-value" id="speed-value">${state.speed.toFixed(2)}×</strong></div><label class="check-row"><span>Preserve pitch with audio processor</span><input type="checkbox" ${state.pitch ? 'checked' : ''} data-key="pitch"></label><div class="summary-grid"><div><span>source</span><strong>03:23</strong></div><div><span>output</span><strong>${formatTime(203 / state.speed)}</strong></div><div><span>route</span><strong>render</strong></div></div></section>`; }
+    function gifControls() { return `<section class="control-section"><h4>Bounded GIF plan</h4><div class="field-grid"><label class="field"><span>Duration</span><select data-key="gifDuration"><option>3 s</option><option>5 s</option><option>8 s</option></select></label><label class="field"><span>Frame rate</span><select data-key="fps"><option ${state.fps===8?'selected':''}>8</option><option ${state.fps===12?'selected':''}>12</option><option ${state.fps===20?'selected':''}>20</option></select></label></div><div class="chip-row"><button class="chip active">480 px</button><button class="chip">640 px</button><button class="chip">Square crop</button></div><div class="hint"><strong>Guardrails:</strong> short duration, bounded dimensions, palette quantization and streaming frames are required to keep memory and thermal cost visible.</div></section>`; }
+    function imageControls() { return `<section class="control-section"><h4>Extraction policy</h4><div class="segmented"><button class="${state.frameMode === 'timestamp' ? 'active' : ''}" data-action="set" data-key="frameMode" data-value="timestamp">Timestamp</button><button class="${state.frameMode === 'interval' ? 'active' : ''}" data-action="set" data-key="frameMode" data-value="interval">Interval</button><button class="${state.frameMode === 'frame' ? 'active' : ''}" data-action="set" data-key="frameMode" data-value="frame">Frame index</button></div><div class="field-grid"><label class="field"><span>Value</span><input type="number" value="${state.frameMode === 'interval' ? state.interval : 42}" data-key="frameValue"></label><label class="field"><span>Output</span><select data-key="imageFormat"><option>PNG · lossless</option><option>JPG · compact</option></select></label></div><div class="summary-grid"><div><span>estimated stills</span><strong>${state.frameMode === 'interval' ? Math.floor(203 / state.interval) : 1}</strong></div><div><span>semantics</span><strong>${state.frameMode === 'frame' ? 'index' : 'PTS'}</strong></div><div><span>route</span><strong>decode</strong></div></div></section>`; }
+    function controlsForTool() {
+      switch (state.tool) { case 'splitter': return splitterControls(); case 'trimmer': return trimmerControls(); case 'merger': return mergerControls(); case 'compressor': return compressorControls(); case 'crop': return cropControls(); case 'audio': return audioControls(); case 'rotate': return rotateControls(); case 'speed': return speedControls(); case 'gif': return gifControls(); case 'images': return imageControls(); default: return splitterControls(); }
+    }
+    function renderHub() {
+      return `<div class="workspace-head"><div><p class="eyebrow">Prototype hub</p><h2>Choose the job, not a giant editor.</h2><p>Each card below is interactive. Active V1 paths expose the complete picker → preflight → progress → validation → share loop; planned tools expose their future control contract without pretending to export.</p></div><div class="workspace-actions"><button class="button secondary" type="button" data-action="history">${icon('history',14)} History</button><button class="button ghost" type="button" data-action="settings">${icon('settings',14)} Settings</button></div></div><div class="v1-callout">${icon('check',18)}<div><strong>V1 is deliberately narrow and honest.</strong><span>Splitter and Trimmer are CI-verified on Android. Merger, Compressor, Crop / Resize, Rotate / Flip, Audio, Speed, GIF and Frame Extractor remain planned expansion; this demo shows their UX contracts only.</span></div></div><div class="hub-status"><div class="hub-status-card"><span>active now</span><strong>2</strong><p>Splitter + Trimmer</p></div><div class="hub-status-card"><span>planned next</span><strong>8</strong><p>Expansion tools</p></div><div class="hub-status-card"><span>network</span><strong>0</strong><p>browser uploads</p></div></div><div class="hub-grid">${tools.map(t => `<button class="tool-card" style="--tool-accent:${t.accent}" type="button" data-action="tool" data-tool="${t.id}"><span class="card-meta"><span class="tool-icon">${icon(t.icon,19)}</span><span class="version-pill ${t.version.toLowerCase()}">${t.version === 'V1' ? 'V1 · active' : 'V2 · planned'}</span></span><h3>${t.title}</h3><p>${t.description}</p><span class="card-tags">${t.tags}</span></button>`).join('')}</div>`;
+    }
+    function renderTool() {
+      const t = toolById(state.tool);
+      const planned = t.version === 'V2';
+      return `<div class="workspace-head"><div><p class="eyebrow">${t.version === 'V1' ? 'V1 · CI-verified path' : 'V2 · planned expansion'}</p><h2>${t.title}</h2><p>${t.description} <strong>${planned ? 'This interaction is a design contract, not a native capability claim.' : 'The native Android implementation remains the source of truth.'}</strong></p></div><div class="workspace-actions"><button class="button ghost" type="button" data-action="home">${icon('arrow',14)} Tool hub</button><button class="button secondary" type="button" data-action="history">${icon('history',14)} History</button></div></div>${sourceBar()}<div class="workspace-grid">${stage()}<article class="surface-card controls-card"><div class="card-head"><div><h3>${planned ? 'Planned interaction contract' : 'V1 controls'}</h3><p>${planned ? 'Tap, change values and save a local preview of the intent.' : 'Every long-running action is simulated below.'}</p></div><span class="version-pill ${t.version.toLowerCase()}">${planned ? 'not implemented' : 'native path'}</span></div>${controlsForTool()}<div class="control-actions"><button class="button ${planned ? 'secondary' : 'primary'}" type="button" data-action="${planned ? 'planned-run' : 'preflight'}">${planned ? icon('check',15) + ' Preview contract' : icon('arrow',15) + ' Preflight & export'}</button><button class="button ghost" type="button" data-action="settings">${icon('settings',14)} Settings</button></div></article></div>`;
+    }
+    function renderResults() {
+      const job = state.job; const valid = job ? (job.parts || []).filter(p => p.status === 'done') : [];
+      const partial = job && job.status === 'failed';
+      return `<div class="workspace-head"><div><p class="eyebrow">Output history · local simulation</p><h2>${partial ? 'Some outputs are ready' : 'Validated outputs'}</h2><p>Only simulated outputs that pass the demo validation state appear here. No files were created by this page.</p></div><div class="workspace-actions"><button class="button ghost" type="button" data-action="home">${icon('arrow',14)} Tool hub</button><button class="button secondary" type="button" data-action="history">${icon('history',14)} History</button></div></div><div class="results-view"><div class="result-banner"><span class="result-mark">${partial ? '!' : '✓'}</span><div><strong>${partial ? 'Partial success is recoverable.' : 'Validation before sharing.'}</strong><p>${partial ? 'Earlier valid parts remain available while the failed part offers a clear retry. This is the recovery pattern the native app should preserve.' : 'The simulated result list is deliberately gated by validation; nothing reaches a gallery early.'}</p></div></div><div class="result-list">${valid.length ? valid.map((p,i) => `<div class="result-row"><span class="result-number">${String(i+1).padStart(2,'0')}</span><div class="result-info"><strong>${esc(p.name)}</strong><small>${p.range} · ${p.size} · ${state.shared.has(i) ? 'share handoff simulated' : 'ready for share'}</small></div><span class="tag ok">validated</span><button class="mini-button" type="button" data-action="preview-result" data-index="${i}">Preview</button><button class="mini-button" type="button" data-action="share" data-index="${i}">${icon('share',13)} Share</button></div>`).join('') : '<div class="empty">No validated outputs in this session. Start a V1 simulated export from Splitter or Trimmer.</div>'}</div><div class="result-actions"><button class="button primary" type="button" data-action="share-next" ${valid.length ? '' : 'disabled'}>${icon('share',15)} Share next</button><button class="button secondary" type="button" data-action="share-all" ${valid.length ? '' : 'disabled'}>${icon('share',15)} Share all</button>${partial ? '<button class="button ghost" type="button" data-action="retry">Retry failed part</button>' : ''}</div></div>`;
+    }
+    function syncSegmentedPills() { $$('.segmented').forEach(group => { const active = group.querySelector('button.active'); if (active) { group.style.setProperty('--pill-x', `${active.offsetLeft}px`); group.style.setProperty('--pill-w', `${active.offsetWidth}px`); } }); }
+    function render() { applyTheme(); renderRail(); $('#workspace').innerHTML = state.screen === 'hub' ? renderHub() : state.screen === 'results' ? renderResults() : renderTool(); requestAnimationFrame(syncSegmentedPills); }
+    function formatTime(seconds) { const s = Math.max(0, Number(seconds) || 0); const m = Math.floor(s / 60); const sec = Math.floor(s % 60); return `${String(m).padStart(2,'0')}:${String(sec).padStart(2,'0')}`; }
+    function openModal(kind, data = {}) { state.modal = { kind, ...data }; renderModal(); }
+    function closeModal() { state.modal = null; $('#modal-root').innerHTML = ''; }
+    function renderModal() {
+      const m = state.modal; if (!m) { $('#modal-root').innerHTML = ''; return; }
+      let content = '';
+      if (m.kind === 'preflight') content = preflightModal();
+      if (m.kind === 'job') content = jobModal();
+      if (m.kind === 'history') content = historyModal();
+      if (m.kind === 'settings') content = settingsModal();
+      if (m.kind === 'preview') content = previewModal(m.index || 0);
+      $('#modal-root').innerHTML = `<div class="modal-scrim" data-action="scrim-close"><section class="modal" role="dialog" aria-modal="true" aria-label="${esc(m.kind)} dialog" onclick="event.stopPropagation()">${content}</section></div>`;
+    }
+    function modalHead(title, body) { return `<div class="modal-head"><div><h2>${title}</h2><p>${body}</p></div><button class="icon-button" type="button" data-action="close-modal" aria-label="Close">${icon('close',16)}</button></div>`; }
+    function preflightModal() { const t = toolById(state.tool); return `${modalHead('Storage preflight', `Before ${esc(t.name.toLowerCase())}, make the cost and safety checks visible.`)}<div class="modal-body"><div class="preflight-grid"><div class="preflight-item"><strong>12.4 GB free</strong><span>Enough for the illustrative 820 MB working estimate.</span></div><div class="preflight-item"><strong>Read-only source</strong><span>${esc(state.fileName)} is never overwritten.</span></div><div class="preflight-item"><strong>Unique output</strong><span>Destination name is checked before publication.</span></div></div><label class="field"><span>Simulated export scenario</span><select id="scenario-select"><option value="success">All parts validate</option><option value="partial">Part 02 pauses for retry</option></select></label><div class="hint"><strong>Preview honesty:</strong> tapping Start below advances a UI-only progress model. It does not call a codec, read the selected file, or write a result.</div><div class="modal-actions"><button class="button ghost" type="button" data-action="close-modal">Cancel</button><button class="button primary" type="button" data-action="start-job">Start simulated export ${icon('arrow',14)}</button></div></div>`; }
+    function jobModal() { const j = state.job || { progress:0, status:'running', parts:[] }; const failed = j.status === 'failed'; const done = j.status === 'complete'; const cancelled = j.status === 'cancelled'; const title = failed ? 'One part needs a retry' : done ? 'Export validated' : cancelled ? 'Export canceled safely' : 'Exporting locally'; const body = failed ? 'Part 02 failed validation; earlier valid work remains available.' : done ? 'All simulated parts passed the validation gate.' : cancelled ? 'Unfinished parts were not published.' : 'Progress is simulated; the native app would use a foreground job.'; return `${modalHead(title, body)}<div class="modal-body"><div class="progress-wrap"><div class="progress-track"><span style="width:${j.progress || 0}%"></span></div><div class="progress-meta"><span>${failed ? 'Part 02 · retry available' : done ? 'All parts validated' : cancelled ? 'No unfinished output published' : `Part ${Math.min((j.current || 1), (j.parts || []).length || 4)} of ${(j.parts || []).length || 4}`}</span><strong>${Math.round(j.progress || 0)}%</strong></div></div><div class="job-list">${(j.parts || []).map(p => `<div class="job-line"><i class="job-status ${p.status === 'done' ? 'done' : p.status === 'failed' ? 'fail' : ''}">${p.status === 'done' ? '✓' : p.status === 'failed' ? '!' : '·'}</i><strong>${esc(p.name)}</strong><span>${p.status === 'done' ? 'validated' : p.status === 'failed' ? 'retry' : p.status}</span></div>`).join('')}</div><div class="modal-actions">${j.status === 'running' ? '<button class="button danger" type="button" data-action="cancel-job">Cancel export</button>' : ''}${failed ? '<button class="button primary" type="button" data-action="retry">Retry failed part</button>' : ''}${done || failed || cancelled ? '<button class="button secondary" type="button" data-action="view-results">View results</button>' : ''}</div></div>`; }
+    function historyModal() { const rows = state.history.map(h => `<div class="history-item"><span class="history-icon">${icon(h.status === 'complete' ? 'check' : 'history', 15)}</span><div><strong>${esc(h.tool)}</strong><small>${esc(h.status)} · ${esc(h.detail)} · ${esc(h.when)}</small></div></div>`).join(''); return `${modalHead('Export history', 'A local interaction ledger for this demo. Native Android history should be durable and shareable without cloud sync.')}<div class="modal-body"><div class="history-list">${rows || '<div class="empty">No simulated exports yet. Start Splitter or Trimmer to create a local history entry.</div>'}</div><div class="modal-actions"><button class="button ghost" type="button" data-action="close-modal">Close</button></div></div>`; }
+    function settingsModal() { return `${modalHead('Settings & trust', 'Preferences are local to this browser preview. They do not change native Android files.')}<div class="modal-body"><label class="check-row"><span>Dark-first theme <small style="display:block;color:var(--text-3)">Current: ${state.theme}</small></span><input type="checkbox" ${state.theme === 'dark' ? 'checked' : ''} data-setting="theme"></label><label class="check-row"><span>Show storage preflight before long jobs</span><input type="checkbox" checked data-setting="preflight"></label><label class="check-row"><span>Respect reduced-motion preference</span><input type="checkbox" checked disabled></label><div class="hint"><strong>Privacy pledge:</strong> no account, no cloud uploads, no trackers, no media bytes read by this page. The native app remains the offline processor.</div><div class="modal-actions"><button class="button primary" type="button" data-action="close-modal">Done</button></div></div>`; }
+    function previewModal(index) { const valid = (state.job && state.job.parts || []).filter(p => p.status === 'done'); const p = valid[index] || { name:'validated-part.mp4', range:'00:00 — 01:00', size:'82 MB' }; return `${modalHead('Quick preview · simulated', 'The abstract stage stands in for native playback. No browser media element is opened.')}<div class="modal-body"><div class="stage" style="min-height:220px"><div class="stage-scene"><div class="stage-overlay"><span>validated output</span><span>${esc(p.range)}</span></div><div class="stage-play">${icon('play',19)}</div></div></div><div class="summary-grid"><div><span>file</span><strong>${esc(p.name)}</strong></div><div><span>range</span><strong>${esc(p.range)}</strong></div><div><span>size</span><strong>${esc(p.size)}</strong></div></div><div class="modal-actions"><button class="button secondary" type="button" data-action="share" data-index="${index}">${icon('share',14)} Simulate share</button><button class="button ghost" type="button" data-action="close-modal">Close</button></div></div>`; }
+    function startJob() { const scenario = $('#scenario-select')?.value || 'success'; const count = state.tool === 'trimmer' ? 1 : state.tool === 'splitter' ? (state.mode === 'equal' ? state.parts : Math.ceil(203 / state.duration)) : 1; const parts = Array.from({length:Math.max(1,count)}, (_,i) => ({ name:`${state.fileName.replace(/\.[^.]+$/, '')}_part${String(i+1).padStart(2,'0')}.mp4`, range:`${formatTime(i * Math.floor(203 / Math.max(1,count)))} — ${formatTime((i+1) * Math.floor(203 / Math.max(1,count)))}`, size:`${82 + i * 17} MB`, status:'queued' })); state.job = { status:'running', progress:0, current:1, parts, scenario, tool:toolById(state.tool).name, started:Date.now(), retrying:false }; closeModal(); openModal('job'); tickJob(); }
+    function tickJob() { clearInterval(state.jobTimer); state.jobTimer = setInterval(() => { const j = state.job; if (!j || j.status !== 'running') { clearInterval(state.jobTimer); return; } const current = j.parts.findIndex(p => p.status !== 'done'); if (current < 0) { finishJob(); return; } j.current = current + 1; j.parts[current].status = 'exporting'; j.progress = Math.min(100, (j.progress || 0) + (j.retrying ? 13 : 9)); if (j.scenario === 'partial' && !j.retrying && current === 1 && j.progress >= 54) { j.parts[current].status = 'failed'; j.status = 'failed'; addHistory('partial'); clearInterval(state.jobTimer); renderModal(); return; } if (j.progress >= 100 || (j.parts.length === 1 && j.progress >= 96)) { j.parts[current].status = 'done'; if (j.parts.every(p => p.status === 'done')) { finishJob(); return; } } renderModal(); }, 480); }
+    function finishJob() { clearInterval(state.jobTimer); state.job.parts.forEach(p => { if (p.status !== 'failed') p.status = 'done'; }); state.job.progress = 100; state.job.status = 'complete'; addHistory('complete'); renderModal(); }
+    function cancelJob() { clearInterval(state.jobTimer); if (!state.job) return; state.job.status = 'cancelled'; state.job.parts.forEach(p => { if (p.status !== 'done') p.status = 'cancelled'; }); addHistory('cancelled'); renderModal(); }
+    function retryJob() { if (!state.job) return; const failed = state.job.parts.findIndex(p => p.status === 'failed'); if (failed < 0) return; state.job.parts[failed].status = 'queued'; state.job.progress = Math.max(55, state.job.progress || 55); state.job.status = 'running'; state.job.retrying = true; state.job.scenario = 'success'; openModal('job'); tickJob(); }
+    function addHistory(status) { if (!state.job) return; const detail = status === 'complete' ? `${state.job.parts.length} validated output${state.job.parts.length === 1 ? '' : 's'}` : status === 'partial' ? 'partial · Part 02 retained for retry' : 'canceled · unfinished parts not published'; state.history.unshift({ tool:state.job.tool, status, detail, when:new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}) }); saveHistory(); }
+    function openResults() { closeModal(); state.screen = 'results'; render(); }
+    function share(index) { state.shared.add(Number(index)); showToast(`Share handoff simulated for validated part ${Number(index)+1}.`); if (state.modal?.kind === 'preview') renderModal(); else render(); }
+    function shareNext() { const valid = (state.job?.parts || []).filter(p => p.status === 'done'); const next = valid.findIndex((_, i) => !state.shared.has(i)); if (next < 0) { showToast('All validated outputs are already in the simulated share handoff.'); return; } share(next); }
+    function setTool(id) { state.tool = id; state.screen = 'tool'; state.modal = null; $('#modal-root').innerHTML = ''; render(); document.getElementById('app')?.scrollIntoView({behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth', block:'start'}); }
+    function updateKey(key, raw) { let value = raw; if (['parts','duration','start','end','quality','rotation','bitrate','fps','interval','frameValue'].includes(key)) value = Number(raw); if (key === 'speed') value = Number(raw) / 100; state[key] = value; if (key === 'start') state.start = Math.min(state.start, state.end - 2); if (key === 'end') state.end = Math.max(state.end, state.start + 2); }
+    document.addEventListener('click', e => { const el = e.target.closest('[data-action]'); if (!el) return; const action = el.dataset.action; if (action === 'theme') { state.theme = state.theme === 'dark' ? 'light' : 'dark'; render(); return; } if (action === 'home') { state.screen = 'hub'; closeModal(); render(); return; } if (action === 'tool' || action === 'open-tool') { setTool(el.dataset.tool); return; } if (action === 'history') { openModal('history'); return; } if (action === 'settings') { openModal('settings'); return; } if (action === 'close-modal' || action === 'scrim-close') { closeModal(); return; } if (action === 'picker') { $('#file-input').click(); return; } if (action === 'preflight') { const wasHub = state.screen === 'hub'; state.screen = wasHub ? 'tool' : state.screen; if (wasHub) render(); openModal('preflight'); return; } if (action === 'start-job') { startJob(); return; } if (action === 'cancel-job') { cancelJob(); return; } if (action === 'retry') { retryJob(); return; } if (action === 'view-results') { openResults(); return; } if (action === 'preview-result') { openModal('preview', {index:Number(el.dataset.index)}); return; } if (action === 'share') { share(el.dataset.index || 0); return; } if (action === 'share-next') { shareNext(); return; } if (action === 'share-all') { const n = (state.job?.parts || []).filter(p => p.status === 'done').length; for (let i=0;i<n;i++) state.shared.add(i); showToast(`${n} validated output${n === 1 ? '' : 's'} queued for the simulated share handoff.`); render(); return; } if (action === 'play') { showToast('Preview playback is simulated; no media bytes are read.'); return; } if (action === 'planned-run') { showToast(`${toolById(state.tool).name} contract saved as a planned interaction. Native export is not claimed.`); return; } if (action === 'set') { updateKey(el.dataset.key, el.dataset.value); render(); return; } if (action === 'nudge') { const delta = Number(el.dataset.value) / 30; state.start = Math.max(0, Math.min(state.start + delta, state.end - 2)); state.end = Math.min(203, Math.max(state.end + delta, state.start + 2)); render(); return; } if (action === 'set-range') { state.start = 12; state.end = 92; render(); return; } if (action === 'move-clip') { const i = Number(el.dataset.index); const j = el.dataset.dir === 'up' ? i - 1 : i + 1; if (j >= 0 && j < state.clips.length) [state.clips[i], state.clips[j]] = [state.clips[j], state.clips[i]]; render(); return; } if (action === 'add-clip') { state.clips.push(`clip-${state.clips.length + 1}.mp4`); render(); return; } });
+    document.addEventListener('input', e => { const el = e.target; if (!(el instanceof HTMLInputElement)) return; if (el.dataset.key) { updateKey(el.dataset.key, el.value); const target = el.dataset.live && document.getElementById(el.dataset.live); if (target) target.textContent = el.dataset.key === 'speed' ? `${state.speed.toFixed(2)}×` : el.dataset.key === 'start' || el.dataset.key === 'end' ? formatTime(state[el.dataset.key]) : el.dataset.key === 'parts' ? `${state.parts} parts` : el.dataset.key === 'duration' ? `${state.duration} s` : el.dataset.key === 'quality' ? `${state.quality}%` : `${el.value}`; if (el.dataset.key === 'start' || el.dataset.key === 'end') { const range = $('.timeline-range'); if (range) { range.style.left = `${state.start / 2.03}%`; range.style.width = `${(state.end-state.start) / 2.03}%`; } } } });
+    document.addEventListener('change', e => { const el = e.target; if (el instanceof HTMLInputElement && el.type === 'file') return; if (el.dataset?.key) { if (el.type === 'checkbox') state[el.dataset.key] = el.checked; else updateKey(el.dataset.key, el.value); render(); } if (el.dataset?.setting === 'theme') { state.theme = el.checked ? 'dark' : 'light'; renderModal(); applyTheme(); } });
+    $('#file-input').addEventListener('change', e => { const file = e.target.files?.[0]; if (!file) return; state.fileName = file.name; state.fileMeta = 'Local filename only · bytes not read · demo duration remains illustrative'; state.screen = 'tool'; render(); showToast('Local filename preview updated. No media bytes were read.'); });
+    render();
+    if ('serviceWorker' in navigator) navigator.serviceWorker.register('./sw.js').catch(() => {});
+  })();
+  </script>
+</body>
+</html>
