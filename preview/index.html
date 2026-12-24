@@ -1,181 +1,156 @@
 <!doctype html>
-<html lang="en" data-theme="light">
+<html lang="en" data-view="home">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="description" content="Interactive simulated UI preview of Video Splitter V1, an offline-first native Android video utility.">
-  <meta name="theme-color" content="#f4f7fb">
-  <title>Video Splitter V1 · simulated UI preview</title>
-  <link rel="stylesheet" href="styles.css">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#08070d">
+  <meta name="description" content="VYLO Studio — a premium mobile-first video editor design review.">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" href="./icons/vylo-mark.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="./studio.css">
+  <title>VYLO Studio · mobile video editor</title>
 </head>
 <body>
-  <div class="site-shell">
-    <header class="site-header">
-      <a class="brand" href="#top" data-action="home" aria-label="Video Splitter home">
-        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="brand-copy"><strong>Video Splitter</strong><small>native Android utility · V1</small></span>
+  <div class="app-shell">
+    <header class="home-header site-header" data-header="home">
+      <a class="brand" href="#home" data-action="home" aria-label="VYLO Studio home">
+        <span class="brand-mark" aria-hidden="true"><span></span><span></span></span>
+        <span class="brand-name">VYLO</span><span class="brand-product">STUDIO</span>
       </a>
-      <nav class="site-nav" aria-label="Website sections">
-        <a href="#preview">Preview</a>
-        <a href="#features">Features</a>
-        <a href="#status">Status</a>
-      </nav>
       <div class="header-actions">
-        <span class="live-chip"><span class="live-dot"></span>static mirror</span>
-        <button class="icon-button theme-toggle" type="button" data-action="theme" aria-label="Switch to dark theme" title="Toggle light and dark theme"><span class="theme-glyph">☾</span><span class="theme-label">Dark</span></button>
+        <button class="icon-button" type="button" data-action="install" aria-label="Install VYLO Studio" title="Install app">{{INSTALL}}</button>
+        <button class="avatar-button" type="button" data-action="profile" aria-label="Open profile">VC</button>
       </div>
     </header>
 
-    <main id="top">
-      <section class="hero-section" aria-labelledby="hero-title">
-        <div class="hero-copy">
-          <p class="eyebrow">Offline-first sharing, made calmer</p>
-          <h1 id="hero-title">Split once.<br><em>Share with confidence.</em></h1>
-          <p class="hero-lede">A polished browser mirror of the Video Splitter V1 Android flow. Review boundaries, see validation states, and explore recovery without pretending this page encodes a video.</p>
-          <div class="hero-actions">
-            <a class="button button-primary" href="#preview" data-action="hero-preview">Open live preview <span aria-hidden="true">↘</span></a>
-            <span class="hero-note"><span class="status-check">✓</span> native app stays offline</span>
+    <header class="editor-header site-header is-hidden" data-header="editor">
+      <div class="editor-leading">
+        <button class="icon-button" type="button" data-action="home" aria-label="Back to home">{{BACK}}</button>
+        <div class="editor-project-title"><span>PROJECT</span><strong id="editor-project-name">Untitled project</strong></div>
+      </div>
+      <div class="editor-actions">
+        <button class="resolution-button" type="button" data-action="resolution">1080p {{CHEVRON}}</button>
+        <button class="button button-small button-primary" type="button" data-action="export">Export</button>
+      </div>
+    </header>
+
+    <main>
+      <section id="home-view" class="view home-view" aria-labelledby="home-title">
+        <div class="home-hero">
+          <div class="hero-copy">
+            <p class="eyebrow">VYLO STUDIO <span>/</span> OFFLINE EDITOR</p>
+            <h1 id="home-title">Make every frame<br><em>feel intentional.</em></h1>
+            <p class="hero-description">A focused mobile editor for cuts that feel considered. Bring your footage in, shape the moment, and keep the final export close.</p>
           </div>
-          <div class="hero-metrics" aria-label="Project principles">
-            <div><strong>0</strong><span>uploads</span></div>
-            <div><strong>2</strong><span>export modes</span></div>
-            <div><strong>~15.2</strong><span>MB debug APK</span></div>
+          <button class="new-project-card" type="button" data-action="new-project">
+            <span class="new-project-art" aria-hidden="true">
+              <span class="art-orbit art-orbit-one"></span><span class="art-orbit art-orbit-two"></span>
+              <span class="art-frame"><span></span><span></span><span></span></span>
+              <span class="art-plus">{{PLUS}}</span>
+            </span>
+            <span class="new-project-copy"><strong>New project</strong><small>Start with a clip from your device</small></span>
+            <span class="new-project-arrow">{{ARROW}}</span>
+          </button>
+          <input id="video-picker" class="visually-hidden" type="file" accept="video/*" aria-label="Choose a video from your device">
+        </div>
+
+        <section class="section-block" aria-labelledby="recent-title">
+          <div class="section-heading"><div><p class="eyebrow">YOUR WORK</p><h2 id="recent-title">Recent projects</h2></div><button class="text-button" type="button" data-action="projects">View all {{ARROW}}</button></div>
+          <div class="project-scroller">
+            <button class="project-card" type="button" data-project="Afterglow / city walk" data-duration="00:47">
+              <span class="project-thumbnail thumb-afterglow"><span class="thumb-play">{{PLAY}}</span><span class="thumb-duration">00:47</span></span>
+              <span class="project-details"><strong>Afterglow / city walk</strong><small>Edited today · 1080p</small></span>
+            </button>
+            <button class="project-card" type="button" data-project="Sunday in motion" data-duration="01:18">
+              <span class="project-thumbnail thumb-sunday"><span class="thumb-play">{{PLAY}}</span><span class="thumb-duration">01:18</span></span>
+              <span class="project-details"><strong>Sunday in motion</strong><small>Yesterday · 4K source</small></span>
+            </button>
+            <button class="project-card" type="button" data-project="Quiet forms" data-duration="00:32">
+              <span class="project-thumbnail thumb-quiet"><span class="thumb-play">{{PLAY}}</span><span class="thumb-duration">00:32</span></span>
+              <span class="project-details"><strong>Quiet forms</strong><small>Mar 16 · Draft</small></span>
+            </button>
           </div>
-        </div>
-        <div class="hero-art" aria-label="Illustration of validated video parts">
-          <div class="hero-orbit orbit-a"></div><div class="hero-orbit orbit-b"></div>
-          <span class="hero-spark spark-a"></span><span class="hero-spark spark-b"></span><span class="hero-spark spark-c"></span>
-          <div class="hero-stack-card stack-back"><span>PART 03</span><strong>02:00 — 03:00</strong></div>
-          <div class="hero-stack-card stack-mid"><span>PART 02</span><strong>01:00 — 02:00</strong></div>
-          <div class="hero-stack-card stack-front"><div><span class="mini-play">▶</span><span>PART 01</span></div><strong>00:00 — 01:00</strong><small><b>✓</b> validated · ready to share</small></div>
-        </div>
+        </section>
+
+        <section class="section-block quick-tools-section" aria-labelledby="quick-tools-title">
+          <div class="section-heading"><div><p class="eyebrow">SHORTCUTS</p><h2 id="quick-tools-title">Quick tools</h2></div><span class="quiet-label">Swipe to explore</span></div>
+          <div class="quick-tools-scroller">
+            <button class="quick-tool" type="button" data-sheet="trim"><span class="tool-icon">{{TRIM}}</span><strong>Trim</strong><small>Shape a moment</small></button>
+            <button class="quick-tool" type="button" data-sheet="audio"><span class="tool-icon">{{AUDIO}}</span><strong>Audio</strong><small>Sound, made clear</small></button>
+            <button class="quick-tool" type="button" data-sheet="crop"><span class="tool-icon">{{CROP}}</span><strong>Resize</strong><small>Frame the story</small></button>
+            <button class="quick-tool" type="button" data-sheet="text"><span class="tool-icon">{{TEXT}}</span><strong>Text</strong><small>Coming soon</small></button>
+            <button class="quick-tool" type="button" data-sheet="filters"><span class="tool-icon">{{FILTER}}</span><strong>Filters</strong><small>Coming soon</small></button>
+          </div>
+        </section>
+
+        <section class="privacy-card">
+          <span class="privacy-icon">{{LOCK}}</span><div><strong>Your footage stays close.</strong><p>VYLO is designed for on-device editing. No account, no upload, no watermark.</p></div><span class="privacy-status">LOCAL</span>
+        </section>
       </section>
 
-      <section id="preview" class="preview-section" aria-labelledby="preview-title">
-        <div class="section-heading">
-          <div><p class="eyebrow">Interactive V1 mirror</p><h2 id="preview-title">Explore the native flow</h2><p>Every screen below maps to the Android Compose experience. The browser controls are deliberately simulated.</p></div>
-          <span class="section-badge"><span class="pulse-ring"></span> no media is processed</span>
-        </div>
-        <div class="showcase-grid">
-          <div class="phone-stage">
-            <div class="phone-frame" aria-label="Video Splitter simulated phone preview">
-              <div class="phone-camera" aria-hidden="true"></div>
-              <div class="phone-screen">
-                <div class="phone-statusbar"><span>9:41</span><span>▴ ◉ ▰</span></div>
-                <header class="app-bar">
-                  <div class="app-bar-brand"><span class="app-mini-mark">▶</span><strong id="app-bar-title">Video Splitter</strong></div>
-                  <div class="app-bar-actions"><button class="app-icon-button theme-toggle" type="button" data-action="theme" aria-label="Toggle theme"><span class="theme-glyph">☾</span></button><button class="app-text-button" id="settings-open" type="button" data-action="settings">Settings</button></div>
-                </header>
-                <div class="app-stepper" id="app-stepper" aria-label="Preview flow steps">
-                  <button class="app-step active" type="button" data-step="1"><b>1</b><span>Home</span></button><i></i>
-                  <button class="app-step" type="button" data-step="2"><b>2</b><span>Choose</span></button><i></i>
-                  <button class="app-step" type="button" data-step="3"><b>3</b><span>Edit</span></button><i></i>
-                  <button class="app-step" type="button" data-step="4"><b>4</b><span>Review</span></button><i></i>
-                  <button class="app-step" type="button" data-step="5"><b>5</b><span>Export</span></button><i></i>
-                  <button class="app-step" type="button" data-step="6"><b>6</b><span>Results</span></button>
-                </div>
-                <div class="app-content">
-                  <div class="simulated-banner"><span class="banner-symbol">◌</span><div><strong>Simulated UI Preview — real video splitting runs offline in the native Android APK.</strong><span>This browser mirror never reads, uploads, or encodes media.</span></div></div>
+      <section id="editor-view" class="view editor-view is-hidden" aria-labelledby="editor-title">
+        <div class="design-review-banner"><span class="banner-icon">{{SPARK}}</span><span><strong>Design review mode</strong><small>Home and Editor are ready for approval. Editing actions unlock one feature at a time after you approve this direction.</small></span><button type="button" class="banner-close" data-action="dismiss-banner" aria-label="Dismiss design review note">{{CLOSE}}</button></div>
 
-                  <article class="app-panel" id="home-panel">
-                    <div class="app-hero-copy"><p class="app-eyebrow">Offline-first utility</p><h3>Make the next share easy.</h3><p>Split one local video into numbered parts, see every boundary, and keep successful work when something needs a retry.</p></div>
-                    <button class="app-button app-button-primary app-full" type="button" data-action="start">Choose a local video <span>→</span></button>
-                    <div class="app-promise-list">
-                      <div><span class="promise-icon promise-blue">⌁</span><span><strong>Read-only source</strong><small>Your original URI is never modified.</small></span></div>
-                      <div><span class="promise-icon promise-green">✓</span><span><strong>Proof before publish</strong><small>Closed video and audio tracks are validated first.</small></span></div>
-                      <div><span class="promise-icon promise-amber">↗</span><span><strong>Recoverable export</strong><small>Earlier valid parts survive cancel or retry.</small></span></div>
-                    </div>
-                    <div class="app-recent"><span class="app-eyebrow">Recent output · illustrative</span><strong>Weekend walk · 3 parts</strong><small>Nothing is stored by this browser preview.</small></div>
-                  </article>
+        <section class="preview-section" aria-label="Video preview">
+          <div class="preview-meta"><span class="eyebrow">PREVIEW</span><span class="preview-quality">{{HD}} 1080p · 30 FPS</span></div>
+          <div class="video-stage" id="video-stage">
+            <div class="demo-video-art" id="demo-video-art" aria-label="Abstract preview artwork">
+              <span class="scene-glow"></span><span class="scene-sun"></span><span class="scene-horizon"></span><span class="scene-ridge ridge-one"></span><span class="scene-ridge ridge-two"></span><span class="scene-grain"></span>
+            </div>
+            <video id="source-video" class="source-video is-hidden" playsinline preload="metadata"></video>
+            <div class="video-overlay-top"><span class="overlay-chip">VYLO / 01</span><span class="overlay-time" id="overlay-time">00:12.8</span></div>
+            <div class="video-overlay-bottom"><span id="source-label">Afterglow / city walk</span><span>LOCAL PREVIEW</span></div>
+            <button class="stage-play" type="button" data-action="toggle-play" aria-label="Play preview">{{PLAY}}</button>
+          </div>
+          <div class="transport-row">
+            <button class="transport-button" type="button" data-action="undo" aria-label="Undo" disabled>{{UNDO}}</button>
+            <button class="transport-button" type="button" data-action="redo" aria-label="Redo" disabled>{{REDO}}</button>
+            <span class="transport-spacer"></span>
+            <span class="timecode"><strong id="current-time">00:12.8</strong><span>/</span><span id="total-time">00:47.2</span></span>
+            <button class="transport-button transport-play" type="button" data-action="toggle-play" aria-label="Play preview">{{PLAY}}</button>
+          </div>
+        </section>
 
-                  <article class="app-panel hidden" id="choose-panel">
-                    <div class="panel-title-row"><div><p class="app-eyebrow">Step 2 · source-safe</p><h3>Choose one local video</h3><p>The Android app uses the system picker. Your original stays read-only.</p></div><span class="count-pill">1 video</span></div>
-                    <label class="file-drop" for="video-file"><span class="drop-symbol">＋</span><span><strong>Pick a local placeholder</strong><small>Only its displayed name is used here</small></span><b>Browse</b><input id="video-file" type="file" accept="video/*"></label>
-                    <div class="file-card"><span class="file-type">MP4</span><span class="file-info"><strong id="file-name">sample-camera.mp4</strong><small id="file-meta">03:23 · 1080p · H.264 / AAC · demo metadata</small></span><span class="tag tag-green">Read-only</span></div>
-                    <div class="two-fields"><label>Demo duration<input id="duration" type="number" min="2" max="3600" value="203" inputmode="numeric"><small>Used only to draw the plan.</small></label><label>Keyframe spacing<input id="keyframe-spacing" type="number" min="0.5" max="30" step="0.5" value="2" inputmode="decimal"><small>Fast’s safe-boundary demo.</small></label></div>
-                    <div class="app-note"><span>i</span><span><strong>Not an upload flow.</strong> This page never reads media bytes.</span></div>
-                    <div class="app-actions"><button class="app-button app-button-quiet" type="button" data-action="home">Home</button><button class="app-button app-button-primary" type="button" data-action="to-edit">Continue <span>→</span></button></div>
-                  </article>
-
-                  <article class="app-panel hidden" id="edit-panel">
-                    <div class="panel-title-row"><div><p class="app-eyebrow">Step 3 · setup</p><h3>Split or trim</h3><p>Choose the job, then choose whether timing or speed is the priority.</p></div><span class="count-pill" id="part-count">— parts</span></div>
-                    <div class="segmented-control" role="group" aria-label="Edit job"><button type="button" class="segment selected" data-plan="split"><span>▦</span><strong>Equal parts</strong><small>Sequence of parts</small></button><button type="button" class="segment" data-plan="trim"><span>⌁</span><strong>Trim</strong><small>One selected range</small></button></div>
-                    <div class="mode-cards" role="group" aria-label="Export mode"><button type="button" class="mode-card selected" data-mode="fast"><span class="mode-name"><i></i>Fast</span><strong>Keep original quality</strong><small>Copies compatible tracks. A cut can move earlier to a safe keyframe.</small></button><button type="button" class="mode-card" data-mode="exact"><span class="mode-name"><i></i>Exact</span><strong>Prioritize requested timing</strong><small>Re-encodes when needed. Slower, potentially lossy, still validated.</small></button></div>
-                    <div class="control-grid" id="split-controls"><label>Custom duration cap<div class="unit-input"><input id="maximum" type="number" min="1" max="3600" value="60" inputmode="numeric"><span>sec</span></div><small>Hard limit for video and audio.</small></label><div><span class="field-label">Duration presets</span><div class="quick-chips"><button type="button" class="chip" data-limit="15">15 s</button><button type="button" class="chip" data-limit="30">30 s</button><button type="button" class="chip" data-limit="60">60 s</button><button type="button" class="chip" data-limit="90">90 s</button></div><small class="field-help">Edit the number for a custom duration.</small></div></div>
-                    <div class="trim-grid hidden" id="trim-controls"><label>Trim start<input id="trim-start" type="range" min="0" max="203" value="12"><output id="trim-start-value">00:12</output></label><label>Trim end<input id="trim-end" type="range" min="1" max="203" value="102"><output id="trim-end-value">01:42</output></label></div>
-                    <div class="inline-warning" id="plan-warning"></div>
-                    <div class="part-list" id="parts"></div>
-                    <div class="app-actions"><button class="app-button app-button-quiet" type="button" data-action="back-choose">Back</button><button class="app-button app-button-primary" type="button" data-action="to-review">Review parts <span>→</span></button></div>
-                  </article>
-
-                  <article class="app-panel hidden" id="review-panel">
-                    <div class="panel-title-row"><div><p class="app-eyebrow">Step 4 · proof before publish</p><h3>Review every boundary</h3><p>Only validated closed files can reach the device gallery.</p></div><span class="count-pill" id="review-count">— parts</span></div>
-                    <div class="review-facts"><div><span>Source</span><strong id="review-file">sample-camera.mp4</strong></div><div><span>Mode</span><strong id="review-mode">Fast</strong><small id="review-mode-detail">keyframe-safe copy path</small></div><div><span>Limit</span><strong id="review-limit">60 s</strong></div></div>
-                    <div class="inline-warning" id="review-warning"></div>
-                    <div class="part-list" id="review-parts"><div class="empty-review">Your plan appears here as soon as the editor is calculated.</div></div>
-                    <div class="scenario-picker"><label for="scenario">Simulated export scenario</label><select id="scenario"><option value="success">All parts validate</option><option value="partial">Part 02 fails validation</option></select><small>Failure and retry are UI-only states.</small></div>
-                    <div class="app-note"><span>✓</span><span>Gallery publication happens only after bounds and track validation in Android.</span></div>
-                    <div class="app-actions"><button class="app-button app-button-quiet" type="button" data-action="back-edit">Back</button><button class="app-button app-button-primary" type="button" data-action="start-export">Export in background <span>→</span></button></div>
-                  </article>
-
-                  <article class="app-panel hidden" id="export-panel">
-                    <div class="panel-title-row"><div><p class="app-eyebrow">Step 5 · foreground service</p><h3 id="export-title">Exporting safely</h3><p id="export-subhead">The browser is simulating progress only.</p></div><span class="count-pill" id="export-mode">Fast</span></div>
-                    <div class="export-state"><span class="export-spinner" aria-hidden="true"></span><div><strong id="export-detail-title">Preparing private temporary files…</strong><small id="export-detail">No video is being encoded in this page.</small></div></div>
-                    <div class="notification-card"><span class="notification-icon">▶</span><div><strong>Video Splitter · simulated notification</strong><small id="notification-copy">Part 1 of 4 · Cancel is available while work is running.</small></div><button class="notification-cancel" id="notification-cancel" type="button">Cancel</button></div>
-                    <div class="progress-track"><span id="progress-bar"></span></div><div class="progress-meta"><span id="progress-part">Part 1 of 4</span><strong id="progress-percent">0%</strong></div>
-                    <div class="queue-list" id="export-queue"></div>
-                    <div class="integrity-list"><div><i id="check-bound"></i><span><strong>Bounds check</strong><small>Candidate stays under the selected maximum.</small></span></div><div><i id="check-source"></i><span><strong>Closed tracks</strong><small>Video and audio samples are readable.</small></span></div><div><i id="check-gallery"></i><span><strong>Gallery publication</strong><small>Only validated output becomes visible.</small></span></div></div>
-                    <div class="app-actions"><button class="app-button app-button-quiet" type="button" id="cancel-export">Cancel export</button><button class="app-button app-button-primary hidden" type="button" id="view-results">View results <span>→</span></button><button class="app-button app-button-quiet hidden" type="button" id="retry-export">Retry failed part</button></div>
-                  </article>
-
-                  <article class="app-panel hidden" id="results-panel">
-                    <div class="panel-title-row"><div><p class="app-eyebrow">Step 6 · validated outputs</p><h3 id="results-title">Ready to share</h3><p id="results-copy">Only validated demo outputs appear here. The prototype created no files.</p></div><span class="count-pill">Results</span></div>
-                    <div class="result-banner" id="result-banner"><span class="result-icon">✓</span><div><strong>Nothing reaches the gallery early.</strong><small>In Android, a validated output would be published privately and then made visible.</small></div></div>
-                    <div class="quick-preview hidden" id="quick-preview"><div><span class="app-eyebrow">Quick playback · simulated</span><strong id="preview-name">part01of04.mp4</strong><small>Android opens a local content URI in its in-app player.</small></div><button class="app-text-button" id="close-preview" type="button">Close</button></div>
-                    <div class="result-list" id="result-list"></div>
-                    <div class="share-actions"><button class="app-button app-button-primary" id="share-next" type="button">Share next <span>→</span></button><button class="app-button app-button-secondary" id="share-all" type="button">Share all <span>↗</span></button></div>
-                    <div class="app-note"><span>↗</span><span><strong>Ordered sharing is intentional.</strong> The share sheet decides the destination; this preview sends nothing.</span></div>
-                    <div class="app-actions"><button class="app-button app-button-quiet" type="button" data-action="back-review">Review plan</button><button class="app-button app-button-secondary" type="button" data-action="restart">Start another</button><button class="app-button app-button-quiet hidden" type="button" id="retry-result">Retry failed part</button></div>
-                  </article>
-
-                  <article class="app-panel hidden" id="settings-panel">
-                    <div class="panel-title-row"><div><p class="app-eyebrow">Settings · local preferences</p><h3>Make the defaults yours</h3><p>Lightweight settings mirror Android DataStore. Media bytes never go here.</p></div><span class="count-pill">About</span></div>
-                    <div class="settings-theme-row"><span><strong>Theme</strong><small>Material 3 light or dark</small></span><button class="app-button app-button-secondary theme-toggle" type="button" data-action="theme"><span class="theme-glyph">☾</span><span class="theme-label">Dark</span></button></div>
-                    <div class="two-fields settings-fields"><label>Default mode<select id="settings-mode"><option value="fast">Fast copy</option><option value="exact">Exact re-encode</option></select></label><label>Default duration<select id="settings-duration"><option value="15">15 seconds</option><option value="30" selected>30 seconds</option><option value="60">60 seconds</option><option value="90">90 seconds</option></select></label></div>
-                    <div class="settings-card"><strong>Offline privacy pledge</strong><p>No INTERNET permission, no upload, no account, no ads, no watermark. The selected source stays read-only.</p><label class="check-label"><input id="settings-privacy" type="checkbox"> I understand this is local-first.</label></div>
-                    <div class="settings-card"><strong>Open-source notices</strong><p>AndroidX, Compose and Media3 are Apache-2.0 dependencies with their own notices. No GPL code is copied into the app.</p></div>
-                    <button class="app-button app-button-quiet app-full" type="button" data-action="home">← Back home</button>
-                  </article>
-                </div>
+        <section class="timeline-section" aria-labelledby="timeline-title">
+          <div class="timeline-heading"><div><p class="eyebrow">SEQUENCE</p><h2 id="timeline-title">Timeline</h2></div><div class="timeline-actions"><button class="timeline-zoom" type="button" data-action="zoom-out" aria-label="Zoom timeline out">{{MINUS}}</button><span id="zoom-label">100%</span><button class="timeline-zoom" type="button" data-action="zoom-in" aria-label="Zoom timeline in">{{PLUS}}</button></div></div>
+          <div class="timeline-shell" id="timeline-shell" aria-label="Scrollable timeline preview">
+            <div class="timeline-scroll" id="timeline-scroll">
+              <div class="timeline-content" id="timeline-content">
+                <div class="ruler"><span>00:00</span><span>00:12</span><span>00:24</span><span>00:36</span><span>00:47</span></div>
+                <div class="track-row video-track"><span class="track-label">VIDEO</span><div class="track-content filmstrip" id="filmstrip">{{FRAMES}}</div><div class="clip-selection"><i class="trim-handle trim-start"></i><i class="trim-handle trim-end"></i><span class="selection-label">Afterglow / city walk</span></div></div>
+                <div class="track-row audio-track"><span class="track-label">AUDIO</span><div class="track-content audio-wave"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div></div>
+                <div class="track-row text-track"><span class="track-label">TEXT</span><div class="track-content"><span class="text-clip">Sunday energy</span></div></div>
               </div>
             </div>
-            <p class="phone-caption"><span class="caption-dot"></span> Simulated UI Preview · no browser video processing</p>
+            <div class="center-playhead" aria-hidden="true"><span></span></div>
           </div>
-          <aside class="companion-panel" aria-label="Preview state details">
-            <div class="companion-top"><span class="eyebrow">Live companion</span><span class="secure-chip">local by design</span></div>
-            <div class="companion-state"><span class="state-number">01</span><div><strong id="companion-screen">Home</strong><p id="companion-copy">Start with a local video. The native app keeps the source URI read-only.</p></div></div>
-            <div class="companion-rule"></div>
-            <div class="companion-list"><div><span>01</span><strong>Choose</strong><small>Picker + metadata</small></div><div><span>02</span><strong>Review</strong><small>Every boundary visible</small></div><div><span>03</span><strong>Validate</strong><small>Before gallery publish</small></div></div>
-            <div class="companion-callout"><span>i</span><p><strong>Try the failure path.</strong> Open Review Parts, choose “Part 02 fails validation”, then watch earlier output stay available for retry.</p></div>
-          </aside>
-        </div>
-      </section>
+          <div class="timeline-hint"><span>{{HAND}}</span><span>Scroll timeline · tap to place playhead · pinch to zoom</span></div>
+        </section>
 
-      <section id="features" class="features-section" aria-labelledby="features-title">
-        <div class="section-heading compact"><div><p class="eyebrow">What ships in V1</p><h2 id="features-title">Quietly capable by design</h2><p>No account layer, no cloud handoff, no visual noise. Just a clear local export path.</p></div></div>
-        <div class="feature-grid"><article class="feature-card"><span class="feature-icon feature-blue">⌁</span><h3>Private by default</h3><p>The native APK requests no INTERNET permission. Source URIs are read-only and results are published only after validation.</p><span class="feature-foot">0 uploads · 0 ads</span></article><article class="feature-card"><span class="feature-icon feature-green">✓</span><h3>Recoverable exports</h3><p>Foreground progress, cancellation, closed-file checks, retained earlier parts, and a clear retry for the part that needs it.</p><span class="feature-foot">proof before publish</span></article><article class="feature-card"><span class="feature-icon feature-amber">↗</span><h3>Ready to share</h3><p>Numbered outputs, ordered Share next and Share all handoffs, per-part share, and a quick playback preview inside the app.</p><span class="feature-foot">WhatsApp rules stay honest</span></article></div>
-        <div class="comparison-card"><div class="comparison-heading"><div><p class="eyebrow">An honest trade-off</p><h3>Fast vs Exact</h3></div><span class="secure-chip">user chooses</span></div><div class="comparison-table"><div class="comparison-row table-head"><span></span><strong>Fast copy</strong><strong>Exact re-encode</strong></div><div class="comparison-row"><span>Timing</span><span><b class="table-icon amber">≈</b> may start earlier at a keyframe</span><span><b class="table-icon green">✓</b> prioritizes requested range</span></div><div class="comparison-row"><span>Quality</span><span><b class="table-icon green">✓</b> keeps compatible original bits</span><span><b class="table-icon blue">↺</b> may change quality and size</span></div><div class="comparison-row"><span>Speed</span><span><b class="table-icon green">✓</b> quick remux path</span><span><b class="table-icon amber">…</b> slower, device-dependent</span></div><div class="comparison-row"><span>Safety</span><span>hard limit + closed-file validation</span><span>hard limit + closed-file validation</span></div></div></div>
-      </section>
-
-      <section class="trust-section" aria-labelledby="trust-title">
-        <div class="trust-card"><div class="trust-main"><p class="eyebrow">Privacy & trust pledge</p><h2 id="trust-title">Your video stays yours.</h2><p>Video Splitter is a native offline utility, not an upload funnel. There are no trackers, analytics, accounts, ads, watermarks, or paid SDKs in this V1 direction.</p><p class="trust-exact">0 ads, 0 watermarks, 0 uploads, 0 INTERNET permission, approximately 15.2 MB native APK</p><div class="trust-pills"><span><b>0</b> ads</span><span><b>0</b> watermarks</span><span><b>0</b> uploads</span><span><b>0</b> INTERNET</span><span><b>~15.2 MB</b> debug APK</span></div></div><div class="trust-seal"><span>✓</span><strong>read-only<br>source</strong><small>offline pledge</small></div></div>
-        <div id="status" class="status-card"><div><p class="eyebrow">Project status</p><h3>V1 CI Green (~15.2 MB debug APK)</h3><p>Debug APK is approximately 15.2 MB. The native flow is implemented and the browser companion is simulated.</p></div><div class="status-list"><span class="status-good"><i>✓</i> CI verified</span><span class="status-pending"><i>·</i> Oppo A96 physical testing pending</span></div></div>
+        <section class="editor-tools" aria-label="Editor tools">
+          <div class="editor-tools-heading"><span>TOOLS</span><small>Tap a tool to inspect the sheet</small></div>
+          <div class="editor-toolbar">
+            <button class="editor-tool active" type="button" data-sheet="edit"><span>{{EDIT}}</span><strong>Edit</strong></button>
+            <button class="editor-tool" type="button" data-sheet="audio"><span>{{AUDIO}}</span><strong>Audio</strong></button>
+            <button class="editor-tool" type="button" data-sheet="text"><span>{{TEXT}}</span><strong>Text</strong></button>
+            <button class="editor-tool" type="button" data-sheet="speed"><span>{{SPEED}}</span><strong>Speed</strong></button>
+            <button class="editor-tool" type="button" data-sheet="crop"><span>{{CROP}}</span><strong>Crop</strong></button>
+            <button class="editor-tool" type="button" data-sheet="filters"><span>{{FILTER}}</span><strong>Filters</strong></button>
+          </div>
+        </section>
       </section>
     </main>
 
-    <footer class="site-footer"><span>Video Splitter V1 · static companion</span><span>Processing is simulated in this browser · native Android export runs offline</span><a href="#top">Back to top ↑</a></footer>
+    <nav class="bottom-nav" aria-label="Primary navigation">
+      <button class="bottom-nav-item active" type="button" data-action="home">{{HOME}}<span>Home</span></button>
+      <button class="bottom-nav-item" type="button" data-action="projects">{{PROJECTS}}<span>Projects</span></button>
+      <button class="bottom-nav-item" type="button" data-action="new-project">{{PLUS_CIRCLE}}<span>New</span></button>
+      <button class="bottom-nav-item" type="button" data-action="install">{{DOWNLOAD}}<span>Install</span></button>
+    </nav>
   </div>
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script src="app.js"></script>
+
+  <div id="sheet-root"></div>
+  <div id="toast-root" aria-live="polite"></div>
+  <script src="./studio.js" defer></script>
 </body>
 </html>

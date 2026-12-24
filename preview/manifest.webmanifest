@@ -1,0 +1,20 @@
+{
+  "name": "VYLO Studio — mobile video editor",
+  "short_name": "VYLO Studio",
+  "description": "A focused, local-first video editor workspace.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#08070d",
+  "theme_color": "#7c5cff",
+  "categories": ["video", "multimedia", "productivity"],
+  "icons": [
+    {
+      "src": "./icons/vylo-mark.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
